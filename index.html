@@ -874,6 +874,15 @@ const facetColor = (f, l = 0.62) => new THREE.Color().setHSL(FACETS[f].hue / 360
    3. The globe
    ========================================================= */
 const gScene = new THREE.Scene();
+// globe palettes; ink is the default, ?globe=<name> previews another
+const GLOBE_THEMES = {
+  blue:   { ocean: [0.012, 0.03, 0.065],  rim: [0.18, 0.45, 0.95], atmo: [0.25, 0.6, 1.0],  dot: 0x9DB6E6, alt: 0x5FE0C2, grat: 0x2a4a80, star: 0x8fa6d6, night: [0.36, 0.44, 0.78] },
+  ink:    { ocean: [0.013, 0.015, 0.02],  rim: [0.26, 0.29, 0.34], atmo: [0.42, 0.47, 0.56], dot: 0xCBD0D8, alt: 0x7FDCC0, grat: 0x3a3f48, star: 0x9aa0aa, night: [0.5, 0.53, 0.6] },
+  forest: { ocean: [0.006, 0.034, 0.03],  rim: [0.1, 0.56, 0.42],  atmo: [0.18, 0.8, 0.56], dot: 0xA6DCC4, alt: 0xF2D38A, grat: 0x1f5a48, star: 0x8fb8a8, night: [0.3, 0.5, 0.46] },
+  ember:  { ocean: [0.036, 0.016, 0.012], rim: [0.85, 0.42, 0.2],  atmo: [1.0, 0.52, 0.24], dot: 0xEED3B4, alt: 0x7FE0B0, grat: 0x5a3220, star: 0xc8a890, night: [0.55, 0.42, 0.36] },
+};
+const GT = GLOBE_THEMES[new URLSearchParams(location.search).get("globe")] || GLOBE_THEMES.ink;
+const v3s = a => `vec3(${a.map(x => x.toFixed(3)).join(",")})`;
 gScene.background = new THREE.Color(0x04070E);
 const gCam = new THREE.PerspectiveCamera(38, W / H, 0.0005, 100);
 const globe = new THREE.Group();
@@ -923,8 +932,8 @@ const ocean = new THREE.Mesh(new THREE.SphereGeometry(0.992, 96, 64), new THREE.
   fragmentShader: `varying vec3 vN; varying vec3 vV; varying float vDay; uniform float uFade, uNight;
     void main(){ float f = pow(1.0 - max(dot(vN, vV), 0.0), 3.0);
       float day = mix(1.0, smoothstep(-0.15, 0.35, vDay), uNight);
-      vec3 base = vec3(0.012, 0.03, 0.065) * (0.55 + 0.9 * day) + vec3(0.02, 0.06, 0.11) * day * uNight;
-      vec3 rim = vec3(0.18, 0.45, 0.95) * (0.45 + 0.55 * day);
+      vec3 base = ${v3s(GT.ocean)} * (0.55 + 0.9 * day) + ${v3s(GT.ocean)} * 1.7 * day * uNight;
+      vec3 rim = ${v3s(GT.rim)} * (0.45 + 0.55 * day);
       gl_FragColor = vec4(base + rim * f * 0.9, uFade); }`,
   transparent: true,
 }));
@@ -939,7 +948,7 @@ const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.0, 64, 48), new THREE.Sha
   fragmentShader: `varying vec3 vN; varying vec3 vV; varying float vDay; uniform float uFade, uNight;
     void main(){ float d = dot(vN, vV); float i = pow(clamp(0.62 + d, 0.0, 1.0), 4.0);
       float day = mix(1.0, 0.35 + 0.9 * smoothstep(-0.3, 0.5, vDay), uNight);
-      gl_FragColor = vec4(vec3(0.25, 0.6, 1.0) * i * 1.4 * day, i * uFade * min(day, 1.0)); }`,
+      gl_FragColor = vec4(${v3s(GT.atmo)} * i * 1.4 * day, i * uFade * min(day, 1.0)); }`,
   side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
 }));
 atmo.scale.setScalar(1.17);
@@ -947,7 +956,7 @@ gScene.add(atmo);
 
 // graticule
 const grat = new THREE.Group();
-const gratMat = new THREE.LineBasicMaterial({ color: 0x2a4a80, transparent: true, opacity: 0.18, depthWrite: false });
+const gratMat = new THREE.LineBasicMaterial({ color: GT.grat, transparent: true, opacity: 0.18, depthWrite: false });
 for (let lat = -60; lat <= 60; lat += 30) {
   const pts = []; for (let lon = -180; lon <= 180; lon += 4) pts.push(ll2v(lat, lon, 1.002));
   grat.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gratMat));
@@ -962,7 +971,7 @@ globe.add(grat);
 const dotPos = [], dotCol = [], dotRand = [];
 {
   const NPTS = W < 760 ? 36000 : 60000, golden = Math.PI * (3 - Math.sqrt(5));
-  const cBase = new THREE.Color(0x9DB6E6), cAlt = new THREE.Color(0x5FE0C2);
+  const cBase = new THREE.Color(GT.dot), cAlt = new THREE.Color(GT.alt);
   const cCrop = new THREE.Color(0xD9B870), cGreen = new THREE.Color(0x34D27E);
   for (let k = 0; k < NPTS; k++) {
     const y = 1 - (k / (NPTS - 1)) * 2, r = Math.sqrt(1 - y * y), th = golden * k;
@@ -1013,7 +1022,7 @@ const dotMat = new THREE.ShaderMaterial({
       vA = smoothstep(-0.05, 0.3, facing) * rev * (0.72 + 0.28 * sin(uTime * 1.6 + aRand * 40.0));
       // terminator: a soft ~10° twilight band; the night side keeps a dim, cool trace of the land
       float day = smoothstep(-0.1, 0.12, dot(p, uSun));
-      vec3 night = mix(color, vec3(0.36, 0.44, 0.78), 0.45) * 0.5;
+      vec3 night = mix(color, ${v3s(GT.night)}, 0.45) * 0.5;
       vColor = mix(color, mix(night, color * 1.08, day), uNight);
       vec4 mv = viewMatrix * wp;
       vA *= 1.0 + (1.0 - wr) * 0.3;
@@ -1042,7 +1051,7 @@ globe.add(new THREE.Points(dotGeo, dotMat));
     v.multiplyScalar(30 + Math.random() * 30); sp.push(v.x, v.y, v.z);
   }
   const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
-  gScene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x8fa6d6, size: 0.06, transparent: true, opacity: 0.7, depthWrite: false })));
+  gScene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: GT.star, size: 0.06, transparent: true, opacity: 0.7, depthWrite: false })));
 }
 
 // locations: spikes, glows, arcs from home, and travelling pulses
@@ -1301,6 +1310,7 @@ let userActed = false;
 addEventListener("wheel", () => { userActed = true; }, { passive: true });
 function pressPointer() {
   userActed = true;
+  if (G.fly) G.fly = null;   // a grab ends the flight where it is
   dismissWelcome();
   P.down = true;
   if (openId) { closePanel(); return; }
@@ -1747,9 +1757,16 @@ function openPlace(id) {
   const html = `<p class="p-top">${esc(FACETS[L.facet].label)}</p><h2 id="pTitle">${esc(L.name)}</h2><p class="p-meta">${esc(L.kind)}</p>
     <p class="p-blurb">${esc(L.blurb)}</p>${L.projects.map(pid => projectHTML(pid, true)).join("")}
     ${L.hub ? `<div class="p-actions"><button type="button" class="go" data-dive>Dive into the Chicago grid</button></div>` : ""}`;
-  showPanel(html, FACETS[L.facet].hue);
-  // swing the planet so the place faces the camera
-  G.trx = L.lat * Math.PI / 180 * 0.8; G.try = shortest(G.ry, -L.lon * Math.PI / 180); G.tdist = homeDist() * 0.85;
+  // pull back, swing the planet round, and swoop onto the place; the panel opens on the way down
+  const key = openId;
+  flyTo(L.lat * Math.PI / 180 * 0.8, shortest(G.ry, -L.lon * Math.PI / 180), homeDist() * 0.72,
+    () => { if (openId === key) showPanel(html, FACETS[L.facet].hue); });
+}
+function flyTo(rx, ry, dist, onArrive) {
+  if (reduceMotion || mode !== "globe") { G.trx = rx; G.try = ry; G.tdist = dist; onArrive && onArrive(); return; }
+  const ang = Math.hypot(rx - G.rx, ry - G.ry);
+  G.fly = { t: 0, dur: clamp(1.0 + ang * 0.4, 1.1, 2.1), from: { rx: G.rx, ry: G.ry, dist: G.dist }, to: { rx, ry, dist },
+    hop: clamp(ang * 0.6, 0.25, 1.5), onArrive, fired: false };
 }
 function openProject(id) {
   if (P.hand) coachEvent("open");
@@ -1794,9 +1811,19 @@ function frameGlobe(t, dt) {
   else if (mode === "intro") updateIntro(dt);
   else if (mode === "dive" || mode === "rise") updateDive(dt);
   else {
-    if (!dragging && !openId && !reduceMotion) G.try += dt * 0.06;
-    const k = 1 - Math.pow(0.003, dt);
-    G.rx += (G.trx - G.rx) * k; G.ry += (G.try - G.ry) * k; G.dist += (G.tdist - G.dist) * k * 0.7;
+    if (G.fly) {
+      const f = G.fly; f.t += dt / f.dur; const u = Math.min(f.t, 1);
+      const e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;   // ease-in-out: lift off, cruise, settle
+      G.rx = f.from.rx + (f.to.rx - f.from.rx) * e; G.ry = f.from.ry + (f.to.ry - f.from.ry) * e;
+      G.dist = f.from.dist + (f.to.dist - f.from.dist) * e + f.hop * Math.sin(Math.PI * u);   // arc out, then down
+      G.trx = G.rx; G.try = G.ry; G.tdist = G.dist;
+      if (!f.fired && u > 0.6) { f.fired = true; f.onArrive && f.onArrive(); }
+      if (u >= 1) { G.trx = f.to.rx; G.try = f.to.ry; G.tdist = f.to.dist; G.fly = null; }
+    } else {
+      if (!dragging && !openId && !reduceMotion) G.try += dt * 0.06;
+      const k = 1 - Math.pow(0.003, dt);
+      G.rx += (G.trx - G.rx) * k; G.ry += (G.try - G.ry) * k; G.dist += (G.tdist - G.dist) * k * 0.7;
+    }
   }
   globe.rotation.x = G.rx; globe.rotation.y = G.ry;
   const px = (mode === "globe" && P.active && !dragging) ? P.nx * 0.05 : 0;
