@@ -5,11 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jiajia Wang</title>
 <meta name="description" content="Jiajia (Jessica) Wang: geospatial AI for land, carbon, and climate decisions, from planet to pixel.">
+<meta name="theme-color" content="#04070E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2304070E'/%3E%3Cpath d='M7 11V7h4M21 7h4v4M25 21v4h-4M11 25H7v-4' stroke='%23BFF5D8' stroke-width='1.6' fill='none'/%3E%3Crect x='11' y='11' width='10' height='10' rx='1.5' fill='%2334D27E'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="og-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jiajiaw2.github.io/">
+<meta property="og:title" content="Jiajia Wang · Geospatial AI for land, carbon, and climate">
+<meta property="og:description" content="Every light on this planet is a place my work has taken me. Spin the globe, then dive into the 30 m grid.">
+<meta property="og:image" content="https://jiajiaw2.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jiajiaw2.github.io/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
   :root {
+    --ease-out: cubic-bezier(.23, 1, .32, 1);
     --bg: #04070E;
     --ink: #EDEFF2;
     --muted: #8D97A8;
@@ -78,6 +91,8 @@
     line-height: .92;
     letter-spacing: -0.035em;
     margin: 0;
+    /* background-clip:text only paints inside the line box: give descenders (the g in Wang) room */
+    padding-bottom: .14em; margin-bottom: -.14em;
     background: linear-gradient(90deg, var(--forest) 0%, var(--grass) calc(var(--p) * .55), var(--wet) var(--p), var(--ink) var(--p));
     -webkit-background-clip: text; background-clip: text;
     color: transparent;
@@ -99,6 +114,9 @@
   .cv li b { color: var(--ink); font-weight: 500; }
   .cv li span { color: var(--muted); }
   .cv a { color: hsl(var(--h) 80% 70%); }
+  .p-meta a { color: inherit; }
+  .cv-actions { margin: 14px 0 4px; display: flex; flex-wrap: wrap; gap: 6px 0; }
+  .cv-actions a { white-space: nowrap; }
 
   .topright {
     position: fixed; z-index: 12;
@@ -181,7 +199,15 @@
   .lbl.hot .k { display: inline; }
   .lbl.dive .chip { border-color: var(--forest); background: rgba(52, 210, 126, .16); }
   .lbl.dim { opacity: .12; pointer-events: none; }
-  .lbl.off { opacity: 0 !important; pointer-events: none; }
+  .lbl.off, .lbl.crowd { opacity: 0 !important; pointer-events: none; }
+  /* labels that win a crowded spot carry a count of the ones they hide */
+  .lbl[data-more] .chip::after {
+    content: "+" attr(data-more); margin-left: 2px; padding: 1px 6px; border-radius: 6px;
+    font-size: .66rem; font-weight: 600; color: #C9D0DB; background: rgba(237, 239, 242, .1); font-variant-numeric: tabular-nums;
+  }
+  .lbl.hot[data-more] .chip::after { display: none; }
+  .pill, .zoom button, #diveBtn, .w-hand, .facets button, .lbl .chip { transition-property: transform, background, border-color, color, opacity; }
+  .pill:active, .zoom button:active, #diveBtn:active, .w-hand:active { transform: scale(.97); transition: transform 120ms var(--ease-out); }
   /* grid beacons sit above their pillar */
   .beacon .chip { flex-direction: column; gap: 0; padding: 6px 12px 7px; border-radius: 10px; transform-origin: 50% 100%; }
   .beacon .s { font-family: "Unbounded", "Helvetica Neue", Arial, sans-serif; font-weight: 500; font-size: .72rem; color: hsl(var(--h) 85% 70%); white-space: nowrap; }
@@ -237,6 +263,7 @@
   .welcome {
     position: fixed; z-index: 14;
     left: 50%; top: calc(24px + env(safe-area-inset-top, 0px));
+    transition-timing-function: var(--ease-out);
     width: min(500px, calc(100vw - 680px));
     min-width: 340px;
     padding: 16px 20px 16px;
@@ -282,6 +309,12 @@
   .gate .tap { display: none; }
   @media (hover: none) { .gate .click { display: none; } .gate .tap { display: inline; } }
   .welcome p { margin: 0; font-size: .97rem; line-height: 1.55; color: #C9D0DB; }
+  .w-hand, .w-skip { white-space: nowrap; }
+  .welcome.compact { display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 18px; width: auto; min-width: 0; max-width: calc(100vw - 32px); border-radius: 999px; }
+  .welcome.compact p { font-size: .9rem; white-space: nowrap; }
+  .welcome.compact .w-actions { margin: 0; flex-wrap: nowrap; gap: 12px; }
+  .w-ico { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .welcome p .w-ico { vertical-align: -3px; margin-right: 8px; color: var(--forest); }
   .welcome p b { color: var(--ink); font-weight: 600; }
   .welcome .inline {
     background: none; border: 0; padding: 0; cursor: pointer;
@@ -306,7 +339,7 @@
   .w-steps { display: flex; gap: 6px; margin-left: auto; }
   .w-steps i { width: 18px; height: 3px; border-radius: 2px; background: var(--line); }
   .w-steps i.on { background: var(--forest); box-shadow: 0 0 8px var(--forest); }
-  .w-emoji { font-size: 1.3rem; margin-right: 6px; vertical-align: -2px; }
+  .w-emoji { display: inline-flex; margin-right: 8px; vertical-align: -3px; color: var(--forest); }
 
   /* ---------- altimeter during the dive ---------- */
   .alt {
@@ -455,7 +488,13 @@
       top: auto; transform: none; left: 0; right: 0;
       bottom: calc(14px + env(safe-area-inset-bottom, 0px));
       flex-direction: row; justify-content: flex-start; overflow-x: auto; padding: 0 16px; gap: 14px; scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+      mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
     }
+    .facets.at-end { -webkit-mask-image: none; mask-image: none; }
+    .welcome.compact { display: block; border-radius: 16px; padding: 14px 16px; width: calc(100vw - 32px); }
+    .welcome.compact p { white-space: normal; }
+    .welcome.compact .w-actions { margin-top: 12px; }
     .facets button { flex: none; font-size: .8rem; flex-direction: row-reverse; }
     .facets button i { width: 12px; }
     .facets button[aria-pressed="true"] i { width: 20px; }
@@ -545,7 +584,7 @@
 </div>
 <canvas id="intro" aria-hidden="true"></canvas>
 <div class="gate" id="gate">
-  <p class="gate-text"><b>Hi, I’m Jiajia.</b>Every light on this planet is a place my work has taken me. Every place here started as a question. Bring me yours, and let’s light up the next one together.</p>
+  <p class="gate-text"><b id="hello">Hi, I’m Jiajia.</b>Every light on this planet is a place my work has taken me. Every place here started as a question. Bring me yours, and let’s light up the next one together.</p>
   <button type="button" id="gatePixel" aria-label="Enter: zoom out from one 30 meter pixel to the planet"></button>
   <p class="gate-cta"><span class="click">CLICK THE PIXEL TO ENTER</span><span class="tap">TAP THE PIXEL TO ENTER</span></p>
 </div>
@@ -559,9 +598,9 @@
   <nav class="links fade" aria-label="Contact">
     <a href="mailto:jiajiaw2@illinois.edu">Email</a>
     <a href="https://scholar.google.com/citations?user=DYPxNhgAAAAJ&hl=en" target="_blank" rel="noopener">Scholar</a>
-    <a href="https://www.jiajiawang.site/curriculum-vitae" target="_blank" rel="noopener">CV</a>
-    <button type="button" class="linkbtn" id="profileBtn">Full profile</button>
+    <button type="button" class="linkbtn" id="profileBtn">CV</button>
     <button type="button" class="linkbtn" id="bookBtn">Portfolio</button>
+    <a href="https://www.jiajiawang.site" target="_blank" rel="noopener">Website</a>
   </nav>
 </header>
 
@@ -853,14 +892,39 @@ function ll2v(lat, lon, r = 1) {
   return new THREE.Vector3(r * Math.cos(p) * Math.sin(l), r * Math.sin(p), r * Math.cos(p) * Math.cos(l));
 }
 
+// the real sun: subsolar point for the visitor's current moment (low-precision solar ephemeris, good to ~0.1°)
+function subsolar(date = new Date()) {
+  const d = date.getTime() / 86400000 - 10957.5, rad = Math.PI / 180;
+  const g = (357.529 + 0.98560028 * d) * rad, q = 280.459 + 0.98564736 * d;
+  const L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad, e = (23.439 - 0.00000036 * d) * rad;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const gmst = (18.697374558 + 24.06570982441908 * d) % 24;
+  let lon = (ra / rad - gmst * 15) % 360; if (lon > 180) lon -= 360; if (lon < -180) lon += 360;
+  return { lat: dec / rad, lon };
+}
+// greet visitors by their own clock (no network, no tracking): stays "Hi" if anything goes wrong
+{
+  const h = new Date().getHours(), el = document.getElementById("hello");
+  const g = h >= 5 && h < 12 ? "Good morning," : h < 17 && h >= 12 ? "Good afternoon," : h >= 17 && h < 22 ? "Good evening," : "Up late?";
+  if (el) el.textContent = `${g} I’m Jiajia.`;
+}
+const sunL = new THREE.Vector3();   // sun direction in the planet's own frame
+const sunW = new THREE.Vector3();   // ...and in world space, for the halo
+const uNight = { value: 1 };        // 1 = full day/night shading, 0 = off (close-ups and the dive)
+function updateSun() { const s = subsolar(); sunL.copy(ll2v(s.lat, s.lon)).normalize(); }
+updateSun(); setInterval(updateSun, 60000);
+
 // ocean sphere with a rim glow
 const ocean = new THREE.Mesh(new THREE.SphereGeometry(0.992, 96, 64), new THREE.ShaderMaterial({
-  uniforms: { uFade: { value: 1 } },
-  vertexShader: `varying vec3 vN; varying vec3 vV;
-    void main(){ vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
-  fragmentShader: `varying vec3 vN; varying vec3 vV; uniform float uFade;
+  uniforms: { uFade: { value: 1 }, uSun: { value: sunL }, uNight },
+  vertexShader: `varying vec3 vN; varying vec3 vV; varying float vDay; uniform vec3 uSun;
+    void main(){ vN = normalize(normalMatrix*normal); vDay = dot(normalize(normal), uSun);
+      vec4 mv = modelViewMatrix*vec4(position,1.); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `varying vec3 vN; varying vec3 vV; varying float vDay; uniform float uFade, uNight;
     void main(){ float f = pow(1.0 - max(dot(vN, vV), 0.0), 3.0);
-      vec3 base = vec3(0.012, 0.03, 0.065); vec3 rim = vec3(0.18, 0.45, 0.95);
+      float day = mix(1.0, smoothstep(-0.15, 0.35, vDay), uNight);
+      vec3 base = vec3(0.012, 0.03, 0.065) * (0.55 + 0.9 * day) + vec3(0.02, 0.06, 0.11) * day * uNight;
+      vec3 rim = vec3(0.18, 0.45, 0.95) * (0.45 + 0.55 * day);
       gl_FragColor = vec4(base + rim * f * 0.9, uFade); }`,
   transparent: true,
 }));
@@ -868,12 +932,14 @@ globe.add(ocean);
 
 // atmosphere halo
 const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.0, 64, 48), new THREE.ShaderMaterial({
-  uniforms: { uFade: { value: 1 } },
-  vertexShader: `varying vec3 vN; varying vec3 vV;
-    void main(){ vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
-  fragmentShader: `varying vec3 vN; varying vec3 vV; uniform float uFade;
+  uniforms: { uFade: { value: 1 }, uSun: { value: sunW }, uNight },
+  vertexShader: `varying vec3 vN; varying vec3 vV; varying float vDay; uniform vec3 uSun;
+    void main(){ vN = normalize(normalMatrix*normal); vDay = dot(normalize(mat3(modelMatrix)*normal), uSun);
+      vec4 mv = modelViewMatrix*vec4(position,1.); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `varying vec3 vN; varying vec3 vV; varying float vDay; uniform float uFade, uNight;
     void main(){ float d = dot(vN, vV); float i = pow(clamp(0.62 + d, 0.0, 1.0), 4.0);
-      gl_FragColor = vec4(vec3(0.25, 0.6, 1.0) * i * 1.4, i * uFade); }`,
+      float day = mix(1.0, 0.35 + 0.9 * smoothstep(-0.3, 0.5, vDay), uNight);
+      gl_FragColor = vec4(vec3(0.25, 0.6, 1.0) * i * 1.4 * day, i * uFade * min(day, 1.0)); }`,
   side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
 }));
 atmo.scale.setScalar(1.17);
@@ -919,10 +985,11 @@ dotGeo.setAttribute("color", new THREE.Float32BufferAttribute(dotCol, 3));
 dotGeo.setAttribute("aRand", new THREE.Float32BufferAttribute(dotRand, 1));
 const dotMat = new THREE.ShaderMaterial({
   uniforms: { uTime: { value: 0 }, uSize: { value: 0.012 }, uSquare: { value: 0 }, uReveal: { value: 0 }, uPR: { value: PR }, uViewH: { value: H },
-    uWrap: { value: 1 }, uLat0: { value: 40.11 * Math.PI / 180 }, uLon0: { value: -88.24 * Math.PI / 180 } },
+    uWrap: { value: 1 }, uLat0: { value: 40.11 * Math.PI / 180 }, uLon0: { value: -88.24 * Math.PI / 180 },
+    uSun: { value: sunL }, uNight },
   vertexShader: `
     attribute float aRand; attribute vec3 color;
-    uniform float uTime, uSize, uReveal, uPR, uViewH, uWrap, uLat0, uLon0;
+    uniform float uTime, uSize, uReveal, uPR, uViewH, uWrap, uLat0, uLon0, uNight; uniform vec3 uSun;
     varying vec3 vColor; varying float vA;
     void main(){
       // the land starts as a flat sheet centred on Champaign; its curvature grows until it closes into the sphere,
@@ -944,7 +1011,10 @@ const dotMat = new THREE.ShaderMaterial({
       float facing = dot(n, normalize(cameraPosition - wp.xyz));
       float rev = smoothstep(aRand - 0.15, aRand, uReveal);
       vA = smoothstep(-0.05, 0.3, facing) * rev * (0.72 + 0.28 * sin(uTime * 1.6 + aRand * 40.0));
-      vColor = color;
+      // terminator: a soft ~10° twilight band; the night side keeps a dim, cool trace of the land
+      float day = smoothstep(-0.1, 0.12, dot(p, uSun));
+      vec3 night = mix(color, vec3(0.36, 0.44, 0.78), 0.45) * 0.5;
+      vColor = mix(color, mix(night, color * 1.08, day), uNight);
       vec4 mv = viewMatrix * wp;
       vA *= 1.0 + (1.0 - wr) * 0.3;
       gl_PointSize = min(2048.0, uSize * uViewH * uPR / -mv.z);
@@ -1227,7 +1297,10 @@ function movePointer(x, y) {
   if (mode === "globe") { G.try += P.vx * 0.005; G.trx = clamp(G.trx + P.vy * 0.004, -1.1, 1.1); }
   else if (mode === "grid") { sc.tTheta -= P.vx * 0.006; sc.tPhi = clamp(sc.tPhi - P.vy * 0.004, 0.5, 1.22); }
 }
+let userActed = false;
+addEventListener("wheel", () => { userActed = true; }, { passive: true });
 function pressPointer() {
+  userActed = true;
   dismissWelcome();
   P.down = true;
   if (openId) { closePanel(); return; }
@@ -1443,6 +1516,7 @@ function fadeFlash() {
    ========================================================= */
 let activeFacet = null, openId = null;
 const facetsEl = $("facets");
+facetsEl.addEventListener("scroll", () => facetsEl.classList.toggle("at-end", facetsEl.scrollLeft + facetsEl.clientWidth >= facetsEl.scrollWidth - 4), { passive: true });
 function renderFacets() {
   const present = new Set(mode === "grid" ? GRID_PROJECTS.map(id => PROJECTS[id].facet) : LOCATIONS.map(l => l.facet));
   if (activeFacet && !present.has(activeFacet)) activeFacet = null;
@@ -1480,42 +1554,47 @@ panel.addEventListener("click", e => {
   if (e.target.closest("[data-close]")) closePanel();
   if (e.target.closest("[data-dive]")) startDive();
 });
+const doi = (d) => ` <a href="https://doi.org/${d}" target="_blank" rel="noopener">DOI</a>`;
 const CV = [
+  ["Research interests", [
+    "Geospatial AI and remote sensing for land carbon and biodiversity monitoring; uncertainty in model-based carbon accounting for land-based climate mitigation; land use change, counterfactual estimation, and robust decisions under uncertainty; climate policy, carbon markets, and the governance of nature-based solutions; climate risk and environmental equity."]],
   ["Education", [
-    "<b>PhD, Landscape Architecture (Technology Track)</b>, University of Illinois Urbana-Champaign, 2023–2027 (expected May 2027). <span>Advisor Prof. Brian Deal. Dissertation: Dynamic Pathways for Climate-Adaptive Landscape Planning.</span>",
-    "<b>Master in Landscape Architecture II</b>, Harvard Graduate School of Design, 2023.",
-    "<b>Bachelor of Landscape Architecture, Highest Honors</b>, University of Illinois Urbana-Champaign, 2020. <span>Study abroad: University of Sheffield (2019) and a rural landscape studio in Cremolino, Italy, and France (2019).</span>"]],
+    "<b>PhD, Landscape Architecture (Technology Track)</b>, University of Illinois Urbana-Champaign, 2023–2027 (expected May 2027). <span>Minor in Urban Planning. Advisor Prof. Brian Deal. Dissertation: Dynamic Pathways for Climate-Adaptive Landscape Planning. Candidacy examination passed February 2026.</span>",
+    "<b>Master in Landscape Architecture II</b>, Harvard Graduate School of Design, 2020–2023. <span>Leave of absence in 2021 for professional practice in urban planning and landscape design.</span>",
+    "<b>Bachelor of Landscape Architecture, Highest Honors</b>, University of Illinois Urbana-Champaign, 2016–2020. <span>Study abroad: University of Sheffield (merit-based selection, 2019) and a rural landscape studio in Cremolino, Italy, and France (2019).</span>"]],
   ["Research appointments", [
-    "<b>Associate Director and Graduate Research Assistant</b>, LEAM Laboratory, UIUC, 2023–present",
-    "<b>Graduate Research Assistant</b>, Smart Energy Design Assistance Center (SEDAC), UIUC, 2023–2024 <span>Water and energy efficiency strategies with the EPA and under the Illinois Climate and Equitable Jobs Act.</span>",
-    "<b>Research Assistant</b> to Prof. Anita Berrizbeitia, Harvard GSD, 2023",
-    "<b>Research Assistant and Project Designer</b> to Prof. Silvia Benedito, Harvard GSD, 2022"]],
+    "<b>Associate Director and Graduate Research Assistant</b>, LEAM Laboratory, UIUC, 2023–present. <span>Leads state-level greenhouse gas accounting and multi-sector abatement modeling that informed Illinois climate bills; helps lead the technical team for the Illinois NWL+ climate planning framework; built a 30 m land allocation model and scenario explorer for the seven-county CMAP region under CMIP6 climate and growth scenarios; extends the lab’s geospatial AI system with KTH (Sweden), NUS (Singapore), and National Taiwan University; mentors junior lab members.</span>",
+    "<b>Graduate Research Assistant</b>, Smart Energy Design Assistance Center (SEDAC), UIUC, 2023–2024. <span>Water and energy efficiency strategies with the EPA and under the Illinois Climate and Equitable Jobs Act; Python data workflows; research proposals for state agencies.</span>",
+    "<b>Research Assistant</b> to Prof. Anita Berrizbeitia, Harvard GSD, 2023. <span>Digitized the 1896 Forest Map of the Blue Hills Reservation and redrew the 1892 Metropolitan Park System plan for Boston.</span>",
+    "<b>Research Assistant and Project Designer</b> to Prof. Silvia Benedito, Harvard GSD, 2022. <span>Database for the Algarvensis UNESCO Global Geopark application, Portugal; research for Canary in the Mine II, Guinea-Bissau.</span>"]],
   ["Peer-reviewed articles", [
-    "<b>Wang</b>, Deal, Zhu, & Tao. Multi-objective Bayesian optimization reveals density patterns and spatially uneven sustainability solutions in Chicago. <i>Journal of Urban Management</i>, 16(3), 100616, 2027. <a href=\"https://doi.org/10.1016/j.jum.2026.100616\" target=\"_blank\" rel=\"noopener\">DOI</a>",
-    "<b>Wang</b>, Deal, Zhu, & Tao. Temporal carbon flux of urban vegetation – sequestrator or emitter? A case study of Illinois, USA. <i>Nature-Based Solutions</i>, 100399, 2026. <a href=\"https://doi.org/10.1016/j.nbsj.2026.100399\" target=\"_blank\" rel=\"noopener\">DOI</a>",
-    "<b>Wang</b>, Deal, Zhu, & Gu. Biodiversity, conservation and design thinking: an AI-driven, geodesign framework for determining habitat quality. <i>npj Biodiversity</i>, 2026. <a href=\"https://doi.org/10.1038/s44185-026-00165-2\" target=\"_blank\" rel=\"noopener\">DOI</a>",
-    "<b>Wang</b>, Deal, Zhu, Chen, & Tao. Conservation enrollment as farm risk management. <i>Landscape Architecture and Sustainability</i>, 2026. <a href=\"https://doi.org/10.1016/j.las.2026.100058\" target=\"_blank\" rel=\"noopener\">DOI</a>",
-    "Tao, <b>Wang</b>, Gu, Deal, Guo, & Song. Green infrastructure and post-disaster economic recovery: evidence from Hurricane Laura. <i>Land</i>, 2026. <a href=\"https://doi.org/10.3390/land15020224\" target=\"_blank\" rel=\"noopener\">DOI</a>",
-    "Zeng & <b>Wang</b>. Green space and sense of place: a systematic review. <i>Regional Science and Environmental Economics</i>, 2026. <a href=\"https://doi.org/10.3390/rsee3010001\" target=\"_blank\" rel=\"noopener\">DOI</a>",
-    "<b>Wang</b>, Tao, & Deal. Street-level climate action: transportation emissions and green infrastructure solutions. <i>Frontiers in Built Environment</i>, 2025. <a href=\"https://doi.org/10.3389/fbuil.2025.1678169\" target=\"_blank\" rel=\"noopener\">DOI</a>",
-    "<b>Wang</b>, Deal, & Hakim. Data-driven multi-scale integration of transportation networks and greenhouse gas emissions. <i>Land</i>, 2025. <a href=\"https://doi.org/10.3390/land14040807\" target=\"_blank\" rel=\"noopener\">DOI</a>",
-    "Zeng, <b>Wang</b>, Lai, & Deal. The carbon sequestration potential of urban landscapes: a state-wide assessment in Illinois. <i>Journal of Digital Landscape Architecture</i>, 2024. <a href=\"https://doi.org/10.14627/537752019\" target=\"_blank\" rel=\"noopener\">DOI</a>"]],
+    "<b>Wang, J.</b>, Deal, B., Zhu, S., & Tao, Z. (2027). Multi-objective Bayesian optimization reveals density patterns and spatially uneven sustainability solutions in Chicago. <i>Journal of Urban Management</i>, 16(3), 100616." + doi("10.1016/j.jum.2026.100616"),
+    "<b>Wang, J.</b>, Deal, B., Zhu, S., & Tao, Z. (2026). Temporal carbon flux of urban vegetation – sequestrator or emitter? A case study of Illinois, USA. <i>Nature-Based Solutions</i>, 100399." + doi("10.1016/j.nbsj.2026.100399"),
+    "<b>Wang, J.</b>, Deal, B., Zhu, S., & Gu, Y. (2026). Biodiversity, conservation and design thinking: an AI-driven, geodesign framework for determining habitat quality. <i>npj Biodiversity</i>." + doi("10.1038/s44185-026-00165-2"),
+    "<b>Wang, J.</b>, Deal, B., Zhu, S., Chen, S., & Tao, Z. (2026). Conservation enrollment as farm risk management: robust decisions under market uncertainty on Illinois working landscapes. <i>Landscape Architecture and Sustainability</i>, 3(4), 100058." + doi("10.1016/j.las.2026.100058"),
+    "Tao, Z., <b>Wang, J.</b>, Gu, Y., Deal, B., Guo, Z., & Song, Y. (2026). Green infrastructure and post-disaster economic recovery: empirical evidence from Hurricane Laura. <i>Land</i>, 15(2), 224." + doi("10.3390/land15020224"),
+    "Zeng, Y., & <b>Wang, J.</b> (2025). Green space and sense of place: a systematic review. <i>Regional Science and Environmental Economics</i>, 3(1), 1." + doi("10.3390/rsee3010001"),
+    "<b>Wang, J.</b>, Tao, Z., & Deal, B. (2025). Street-level climate action: a landscape based approach to investigate transportation emissions and green infrastructure solutions. <i>Frontiers in Built Environment</i>, 11, 1678169." + doi("10.3389/fbuil.2025.1678169"),
+    "<b>Wang, J.</b>, Deal, B., & Hakim, M. I. (2025). Data-driven multi-scale integration of transportation networks and greenhouse gas emissions for landscape infrastructure planning. <i>Land</i>, 14(4), 807." + doi("10.3390/land14040807"),
+    "Zeng, Y., <b>Wang, J.</b>, Lai, S., & Deal, B. (2024). Understanding the carbon sequestration potential of urban landscapes: a state-wide assessment in Illinois. <i>Journal of Digital Landscape Architecture</i>, 9, 193–201." + doi("10.14627/537752019")]],
   ["Under review", [
-    "<b>Wang, J.</b>, & Xiao, S. Embedded but unsupported: the regional coordination paradox of eco-city governance.",
-    "Tao, Z., Fernandez, M., & <b>Wang, J.</b> Who is warming in Chicago? Social vulnerability, Latino communities, and the redistribution of urban heat, 2010–2024.",
-    "Chakraborty, S., Wu, C.-C., <b>Wang, J.</b>, Chang, C.-Y., Barton, A., & Sullivan, W. C. Household density and family functioning: moving from risk documentation to intervention-relevant research.",
-    "Chen, S., Yan, N., Deal, B., Lin, Q., Ma, C., & <b>Wang, J.</b> Impact of agricultural heritage designation on terraced landscapes in China: a combined OLS and SDID approach."]],
-  ["Book chapters and report", [
-    "<b>Wang</b>, Deal, Gu, Pang, & Tao. Layers, not rings: geospatial modelling for peri-urban transitions in a polycrisis era. In <i>Peri-Urban Transitions</i>, Routledge, forthcoming.",
-    "<b>Wang</b>. Greens on wheels: food, movable resources, urban responses. In <i>Shelter in Place, San Juan Workshop</i>, 2025.",
-    "Deal, Sullivan, <b>Wang</b>, et al. A Natural and Working Lands Climate Planning Framework for the State of Illinois (IL NWL+). LEAM Laboratory, 2025."]],
-  ["Design and studio projects", [
-    "<b>Solar Oasis</b>, Noor solar complex, Ouarzazate, Morocco. Harvard GSD, 2023",
-    "<b>Blue-Green Barrio</b>, Buenos Aires, with the Inter-American Development Bank. Harvard GSD, Fall 2022. <span>Faculty-nominated work, Studio Distinction</span>",
-    "<b>Kora Habitat</b>, Oio, Guinea-Bissau. Harvard GSD, Spring 2022. <span>Studio High Pass</span>",
-    "<b>Greens on Wheels</b>, San Juan, Puerto Rico. UIUC, Spring 2020. <span>Sasaki Day Award; book chapter 2025</span>",
-    "<b>Urban Flux</b>, Calumet region, Illinois and Indiana. UIUC, Fall 2019. <span>ILASLA Merit Award, 2020</span>",
-    "<b>The Tear</b>, Baoling River estuary, Wenchang, Hainan. Professional and individual project, 2019"]],
+    "Chakraborty, S., Wu, C.-C., <b>Wang, J.</b>, Chang, C.-Y., Barton, A., & Sullivan, W. C. Household density and family functioning: moving from risk documentation to intervention-relevant research. <span><i>Environment and Behavior</i>.</span>",
+    "Tao, Z., Fernandez, M., & <b>Wang, J.</b> Who is warming in Chicago? Social vulnerability, Latino communities, and the redistribution of urban heat, 2010–2024. <span><i>Climate Risk Management</i>.</span>",
+    "Chen, S., Yan, N., Deal, B., Lin, Q., Ma, C., & <b>Wang, J.</b> Impact of agricultural heritage designation on terraced landscapes in China: a combined OLS and SDID approach. <span><i>Journal of Environmental Management</i>.</span>",
+    "<b>Wang, J.</b>, & Xiao, S. Embedded but unsupported: the regional coordination paradox of eco-city governance. <span><i>Urban Studies</i>.</span>"]],
+  ["Book chapters, report, and patent", [
+    "<b>Wang, J.</b>, Zhu, S., Gu, Y., & Deal, B. Layers, not rings: geospatial modelling for peri-urban transitions in a polycrisis era. In E. Gomes, M. Buxton, & D. Mercer (Eds.), <i>Peri-Urban Transitions: Exploring Land Use Change and Global Challenges through Geospatial Modelling</i>. Routledge. In press.",
+    "<b>Wang, J.</b> (2025). Greens on wheels: food, movable resources, urban responses. In S. Sears (Ed.), <i>Shelter in Place, San Juan Workshop: Domestic Prototypes for Living at the Extreme</i> (pp. 81–86).",
+    "Deal, B. M., Sullivan, P., <b>Wang, J.</b>, et al. (2025). <i>A Natural and Working Lands Climate Planning Framework for the State of Illinois (IL NWL+)</i>. LEAM Laboratory, UIUC.",
+    "<b>Patent</b>: Urban land use planning method based on a LightGBM surrogate model. <span>First inventor; invention patent application under final review, 2026.</span>"]],
+  ["Research projects", [
+    "<b>Data Centers, Land, Energy, and Environment</b> (lead). <span>How AI data center growth disturbs the carbon cycle through land conversion and power demand, who bears the costs, and how siting and energy policy can steer it more fairly.</span>",
+    "<b>Hidden Dependence: Fertilizer Supply Shocks and Global Food Security Risk</b> (lead). <span>A global index of each country’s direct and indirect dependence on Gulf fertilizer, tracing how the 2026 disruption spread through prices.</span>",
+    "<b>Geospatial AI for Environmental Science</b> (lead). <span>Vertical AI tools that carry an environmental study through each analytical step and check outputs against evidence; first applied in the CMAP region.</span>",
+    "<b>Illinois Natural and Working Lands Plus (NWL+)</b> (core researcher). <span>Statewide climate planning framework funded by the U.S. Climate Alliance and the Illinois Department of Natural Resources.</span>",
+    "<b>Multi-Objective Sustainable Land Management</b> (lead). <span>Conservation programs and carbon markets as farm risk management in Illinois; combined payments held in 90.1% of simulated 15-year price futures.</span>",
+    "<b>Carbon Dynamics and Sequestration Analysis</b> (core researcher). <span>Statewide urban carbon sequestration from NPP; six scenarios to 2060 point to a likely sink-to-source shift around 2039.</span>",
+    "<b>Also</b>: biodiversity conservation modeling; multi-objective urban optimization in Chicago; transportation emissions and green infrastructure; industrial process and waste sector carbon accounting; eco-city governance in Hainan with S. Xiao (Harvard); collaborations with KTH and National Taiwan University."]],
   ["Invited talks", [
     "<b>Wang, J.</b> Unlocking carbon secrets in farmland: how land use management can advance carbon neutrality in agricultural systems. Invited speaker, World Food Forum 2025, Global Youth Innovation and Sustainable Agriculture Side Event, FAO, Sanya, China. October 2025.",
     "Heavisides, T., Deal, B., Lai, S., <b>Wang, J.</b>, Ask, S., Pang, B., & Wolfenberger, J. Illinois Natural and Working Lands Plus climate plan: geospatial analysis and modeling. Invited presentation, U.S. Climate Alliance, Washington, DC. March 2025."]],
@@ -1529,40 +1608,52 @@ const CV = [
     "<b>Wang, J.</b>, & Wu, Y. Form, function, and equity in the urban carbon cycle: a comparative study of local climate zones, net primary production, and socioeconomic impacts in Cook County, IL, and Singapore. City+2025 Conference, University of Oxford, United Kingdom. September 2025.",
     "Zeng, Y., <b>Wang, J.</b>, & Deal, B. Understanding the carbon sequestration potential in urban landscapes: the case study of Illinois counties. CELA Annual Conference, Portland, OR. March 2025."]],
   ["Teaching", [
-    "<b>Guest lecturer</b>, “Every Landscape Is a Carbon Ledger,” LA 437, FA 2026; “Vector Data Collection and Processing,” LA 387, SP 2024",
-    "<b>Teaching assistant</b>, LA 437 Regional Design Studio (FA 2025); UP/LA 480 Sustainable Design Principles (SP 2024, SP 2025); LA 387 Findings of Energy in Landscape (SP 2024); Harvard GSD STU 1401 Canary in the Mine (FA 2022)",
-    "<b>Invited final reviewer</b>, UIUC: LA 437 (FA 2023, FA 2024), LA 281 and LA 234 (SP 2026)"]],
-  ["Grants, prizes, and honors", [
-    "Pauline Tilton Kennedy Prize, UIUC, 2026",
-    "Delegate, World Bank Group Youth Summit, 2025; Spotlight Student, College of Fine and Applied Arts, UIUC, 2025",
-    "Graduate College Conference Travel Award, UIUC, 2025",
-    "Global Intersections Student Research and Project Grant, UIUC, 2024",
-    "Studio Distinction, Blue-Green Barrio, Harvard GSD, 2022; Paul M. Heffernan International Travel Award, 2022",
-    "ASLA Student Merit Award (top 1%), ILASLA Merit Award (Urban Flux), and Sasaki Day Award (Greens on Wheels), 2020",
-    "Gary Kesler Prize (sole undergraduate recipient) and Wadsworth Business Internship Scholarship, 2019; Dean’s List every semester, 2016–2020"]],
+    "<b>Teaching assistant</b>, UIUC: LA 437 Regional Design Studio (FA 2025); UP/LA 480 Sustainable Design Principles (SP 2024, SP 2025); LA 387 Findings of Energy in Landscape (SP 2024). Harvard GSD: STU 1401 Canary in the Mine (FA 2022).",
+    "<b>Guest lecturer</b>, UIUC: “Every Landscape Is a Carbon Ledger,” LA 437 (FA 2026); “Vector Data Collection and Processing,” LA 387 (SP 2024).",
+    "<b>Invited final reviewer</b>, UIUC: LA 533 Planning & Design Studio I (FA 2026); LA 281 and LA 234 (SP 2026); LA 437 (FA 2023, FA 2024)."]],
+  ["Design research studios and fieldwork", [
+    "<b>Solar Oasis</b>, Noor Solar Complex, Ouarzazate, Morocco. Harvard GSD, 2023. <span>Two weeks of fieldwork with MASEN and regional officials; a three-phase framework pairing agrivoltaics with the revival of traditional khettara irrigation.</span>",
+    "<b>Blue-Green Barrio</b>, Barrio 21-24, Buenos Aires, with the Inter-American Development Bank. Harvard GSD, 2022. <span>A nine-component nature-based infrastructure toolkit and 23-year phased plan for about 20,000 residents; Studio Distinction, presented to Buenos Aires officials.</span>",
+    "<b>Kora Habitat</b>, Oio, Guinea-Bissau. Harvard GSD, 2022. <span>GIS mapping of out-migration and flood and wildfire exposure across nine regions; a productive landscape strategy with a heritage and education center.</span>"]],
+  ["Grants and prizes", [
+    "Pauline Tilton Kennedy Prize, Department of Landscape Architecture, UIUC, 2026 <span>($5,200)</span>",
+    "Graduate College Conference Travel Award, UIUC, 2025 <span>($2,500)</span>",
+    "Global Intersections Student Research and Project Grant, Center for Global Studies, UIUC, 2024 <span>($4,500)</span>",
+    "Paul M. Heffernan International Travel Award, Harvard GSD, 2022 <span>($1,000)</span>",
+    "Gary Kesler Prize, UIUC, 2019 <span>($500; sole undergraduate recipient)</span>; Wadsworth Business Internship Scholarship, UIUC, 2019 <span>($700)</span>"]],
+  ["Honors", [
+    "Delegate, World Bank Group Youth Summit, Washington, DC, 2025; Spotlight Student, College of Fine and Applied Arts, UIUC, 2025",
+    "Studio Distinction, Blue-Green Barrio (with the Inter-American Development Bank), Harvard GSD, 2022",
+    "ASLA Student Merit Award (top 1%), ILASLA Merit Award, and Sasaki Day Award, 2020",
+    "Bachelor of Landscape Architecture with Highest Honors, 2020; Dean’s List every semester, UIUC, 2016–2020"]],
   ["Professional experience", [
+    "<b>MiraclePlus</b>, Venture Capital Research Intern, AI Industry, 2026",
     "<b>Guosen Securities Research Institute</b>, Equity Research Assistant, U.S. TMT, 2026",
-    "<b>World Bank Group, ESMAP</b>, Geo-Analysis Specialist (Intern), 2025",
+    "<b>World Bank Group, ESMAP</b>, Geo-Analysis Specialist (Intern), Energy Global Knowledge Unit, 2025",
+    "<b>China Academy of Urban Planning and Design</b>, Assistant Planner (Intern), Energy Center, 2024",
     "<b>Strategic Planning Services</b>, Assistant Designer, 2021; <b>HASSELL</b>, Urban Design and Landscape Architecture Intern, 2021",
     "<b>Challenge Design</b>, Design Consultant, 2019–2020; <b>Turenscape</b>, Summer Intern, 2018"]],
-  ["Service and leadership", [
-    "Abstract reviewer, CELA 2026; PhD student representative, Student Advisory Committee, UIUC (2023–2024, 2025–2026)",
-    "Co-founder and editor, Airing Books Gatherings, Harvard GSD (2021–2023); teaching fellow, Harvard Summit for Young Leaders in China (2020)",
-    "Landscape designer, Illinois Solar Decathlon Team (2019–2020); volunteer instructor, Education Without Barriers (2020)"]],
+  ["Service", [
+    "Abstract reviewer, CELA 2026 Annual Conference",
+    "PhD student representative, Student Advisory Committee, Department of Landscape Architecture, UIUC (2023–2024, 2025–2026)",
+    "Co-founder and editor, Airing Books Gatherings, Harvard GSD (2021–2023); teaching fellow, Harvard Summit for Young Leaders in China (2020); volunteer instructor, Education Without Barriers (2020)",
+    "Landscape designer, Illinois Solar Decathlon Team (2019–2020); volunteer designer, Red Oak Rain Garden (2019); volunteer, program accreditation review and convocation, UIUC (2020)"]],
   ["Skills, languages, and memberships", [
-    "<b>Programming</b>: Python (scikit-learn, PyTorch, geospatial libraries), R, GAMS",
-    "<b>Modeling</b>: machine and deep learning, LightGBM surrogates, Bayesian and multi-objective optimization, Monte Carlo, species distribution models",
-    "<b>Geospatial</b>: ArcGIS Pro, QGIS, Google Earth Engine, remote sensing, NPP modeling, spatial statistics, geodesign",
-    "<b>Environment</b>: greenhouse gas accounting, life cycle assessment (SimaPro, OpenLCA), carbon and climate risk analysis",
-    "<b>Design</b>: AutoCAD, Rhino, Adobe Creative Cloud, construction documentation, dashboards",
-    "<b>Languages</b>: Mandarin (native), English (fluent), French (intermediate)",
+    "<b>Programming</b>: Python (scikit-learn, PyTorch, geospatial libraries), R, GAMS; Git/GitHub; cloud computing; LLM-based automation",
+    "<b>Modeling</b>: machine and deep learning; Monte Carlo and scenario analysis; causal inference (synthetic difference-in-differences); Bayesian and multi-objective optimization; species distribution and LightGBM surrogate models; multi-agent AI systems",
+    "<b>Geospatial</b>: CyberGIS and high-performance parallel geospatial computing; ArcGIS Pro, QGIS, Google Earth Engine; remote sensing; NPP modeling; spatial statistics; geodesign",
+    "<b>Environment</b>: greenhouse gas accounting; life cycle assessment (SimaPro, OpenLCA); carbon and climate risk analysis",
+    "<b>Fieldwork</b>: site investigation, stakeholder interviews, household surveys, capacity-building workshops",
+    "<b>Design and fabrication</b>: AutoCAD, Revit, Rhino, Grasshopper, Adobe Creative Cloud; Enscape, Lumion, V-Ray; dashboards (Python, R, Power BI); laser cutting, 3D printing, CNC milling, physical site models",
+    "<b>Languages</b>: Mandarin Chinese (native), English (fluent), French (intermediate)",
     "<b>Certification</b>: LEED Green Associate",
-    "<b>Memberships</b>: AAG, AGU, ISPRS, ASLA"]],
+    "<b>Memberships</b>: AAG, AGU, EGU, ISPRS, ASLA"]],
 ];
 function openProfile() {
   openId = "profile";
-  const html = `<p class="p-top">Full profile</p><h2 id="pTitle">Jiajia (Jessica) Wang</h2>
-    <p class="p-meta">PhD candidate, Landscape Architecture, University of Illinois Urbana-Champaign. Associate Director, LEAM Laboratory. jiajiaw2@illinois.edu</p>
+  const html = `<p class="p-top">Curriculum vitae</p><h2 id="pTitle">Jiajia (Jessica) Wang</h2>
+    <p class="p-meta">PhD candidate, Landscape Architecture, University of Illinois Urbana-Champaign. Associate Director, LEAM Laboratory. <a href="mailto:jiajiaw2@illinois.edu">jiajiaw2@illinois.edu</a></p>
+    <div class="p-links cv-actions"><a href="https://www.jiajiawang.site" target="_blank" rel="noopener">Personal website</a><a href="https://scholar.google.com/citations?user=DYPxNhgAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a></div>
     <div class="cv">${CV.map(([h, items]) => `<h3>${h}</h3><ul>${items.map(i => `<li>${i}</li>`).join("")}</ul>`).join("")}</div>`;
   showPanel(html, 150);
 }
@@ -1720,6 +1811,9 @@ function frameGlobe(t, dt) {
   atmo.material.uniforms.uFade.value = fadeNear;
   grat.visible = G.dist > 1.08;
   dotMat.uniforms.uWrap.value = I.wrap;
+  sunW.copy(sunL).applyQuaternion(globe.quaternion);
+  const nightT = (mode === "globe" || mode === "rise") ? clamp((G.dist - 1.6) / 1.4, 0, 1) * clamp((I.wrap - 0.9) / 0.1, 0, 1) : 0;
+  uNight.value += (nightT - uNight.value) * (1 - Math.pow(0.15, dt || 0));  // ease in, so night falls rather than snaps
   if (I.wrap < 0.999) {
     const sph = clamp((I.wrap - 0.8) / 0.2, 0, 1);
     ocean.material.uniforms.uFade.value *= sph; atmo.material.uniforms.uFade.value *= sph;
@@ -1753,13 +1847,38 @@ function frameGlobe(t, dt) {
     v3.project(gCam);
     const x = (v3.x + 1) / 2 * W, y = (1 - v3.y) / 2 * H;
     pl.el.style.transform = `translate(${x + 8}px, ${y}px) translate(0, -50%)`;
+    pl.sx = x + 8; pl.sy = y; pl.facing = facing;
     pl.el.classList.toggle("off", facing < 0.18 || appear < 0.5);
     pl.el.classList.toggle("dim", !on);
     pl.el.classList.toggle("hot", hot);
     pl.el.style.zIndex = String(Math.round(facing * 100) + (pl.L.dive ? 100 : 0));
   }
+  if (showLabels) declutterLabels(t);
   const covered = mode === "gate" || (mode === "intro" && I.phase === "pixels" && I.t < IN_ZOOM - IN_X - 0.1);
   if (!covered || I.warm < 4) { renderer.render(gScene, gCam); I.warm++; }
+}
+
+// When labels collide, keep the most important one and let it carry a "+N" count;
+// the hidden places reappear as the planet turns or the camera zooms in.
+let lblMeasured = -1;
+function declutterLabels(t) {
+  if (t - lblMeasured > 1) { for (const pl of places) pl.w = pl.el.firstElementChild.offsetWidth; lblMeasured = t; }
+  const vis = places.filter(pl => !pl.el.classList.contains("off") && !pl.el.classList.contains("dim"));
+  const prio = pl => (hotPlace === pl.L.id || openId === "place:" + pl.L.id ? 1000 : 0) + (pl.L.dive ? 500 : 0) + pl.facing * 100;
+  vis.sort((a, b) => prio(b) - prio(a));
+  const kept = [];
+  for (const pl of places) { pl.more = 0; pl.crowd = false; }
+  for (const pl of vis) {
+    const r = { x: pl.sx, y: pl.sy - 13, w: (pl.w || 110) + 6, h: 26 };
+    const hit = kept.find(k => r.x < k.x + k.w && r.x + r.w > k.x && r.y < k.y + k.h && r.y + r.h > k.y);
+    if (hit) { hit.pl.more++; pl.crowd = true; } else kept.push({ ...r, pl });
+  }
+  for (const pl of places) {
+    pl.el.classList.toggle("crowd", pl.crowd);
+    const chip = pl.el.firstElementChild;
+    if (pl.more) { if (pl.el.dataset.more !== String(pl.more)) { pl.el.dataset.more = chip.dataset.more = pl.more; pl.el.setAttribute("aria-label", `${pl.L.name}: ${pl.L.kind} (+${pl.more} nearby)`); } }
+    else if (pl.el.dataset.more) { delete pl.el.dataset.more; delete chip.dataset.more; pl.el.setAttribute("aria-label", `${pl.L.name}: ${pl.L.kind}`); }
+  }
 }
 
 function frameGrid(t, dt) {
@@ -2022,7 +2141,8 @@ function endIntro(skipped) {
   setMode("globe");
   setTimeout(() => altBox.classList.remove("out"), 600);
   document.body.classList.add("ready");
-  setTimeout(showWelcome, skipped ? 900 : 1300);
+  // offer hand control only to visitors who haven't started exploring on their own
+  setTimeout(() => { if (!userActed) showWelcome(); }, skipped ? 3500 : 4500);
 }
 $("skipIntro").addEventListener("click", e => { e.stopPropagation(); endIntro(true); });
 for (const ev of ["pointerdown", "wheel", "keydown", "touchstart"]) {
@@ -2053,8 +2173,15 @@ G.tdist = homeDist();
    ========================================================= */
 const welcome = document.getElementById("welcome");
 let cardState = "none"; // none | welcome | waiting | coach
+const ICON = {
+  hand: `<svg class="w-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>`,
+  camera: `<svg class="w-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>`,
+  target: `<svg class="w-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`,
+  spark: `<svg class="w-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>`,
+};
 function setCard(html, state) {
   welcome.innerHTML = html; cardState = state;
+  welcome.classList.toggle("compact", state === "welcome");
   welcome.classList.add("show"); document.body.classList.add("welcome-on");
 }
 function hideCard() {
@@ -2062,8 +2189,8 @@ function hideCard() {
 }
 function showWelcome() {
   if (cardState !== "none" || mode !== "globe" || openId || P.hand) return;
-  setCard(`<p><b>How would you like to explore?</b> Spin the planet and open the lights with your hand in front of the camera, or with your mouse.</p>
-    <div class="w-actions"><button type="button" class="w-hand" data-w="hand"><span>✋</span>Use my hand</button>
+  setCard(`<p>${ICON.hand}<b>Explore with your hand?</b> Spin the planet in front of your camera.</p>
+    <div class="w-actions"><button type="button" class="w-hand" data-w="hand">Use my hand</button>
     <button type="button" class="w-skip" data-w="skip">I’ll use my mouse</button></div>`, "welcome");
 }
 function dismissWelcome() { if (cardState === "welcome") hideCard(); }
@@ -2073,16 +2200,16 @@ welcome.addEventListener("click", e => {
   if (w === "dive") { hideCard(); startDive(); }
   else if (w === "skip") { if (cardState === "coach") finishCoach(true); else hideCard(); }
   else if (w === "hand") {
-    setCard(`<p><span class="w-emoji">📷</span><b>Allow the camera</b> when your browser asks, then raise one hand in front of it. Nothing is recorded or sent anywhere.</p>
+    setCard(`<p><span class="w-emoji">${ICON.camera}</span><b>Allow the camera</b> when your browser asks, then raise one hand in front of it. Nothing is recorded or sent anywhere.</p>
       <div class="w-actions"><button type="button" class="w-skip" data-w="skip">Never mind</button></div>`, "waiting");
     if (!running) startBtn.click();
   }
 });
 
 const COACH = [
-  { until: "move", html: `<span class="w-emoji">👋</span><b>Oh, hi! I can see your hand.</b> Move it around: the ring follows the point between your thumb and index finger.` },
-  { until: "drag", html: `<span class="w-emoji">🤏</span><b>Now pinch</b> your thumb and index finger together, and drag to spin the planet.` },
-  { until: "open", html: `<span class="w-emoji">✨</span><b>Pinch any glowing place</b> to open it, or pinch <b>Chicago</b> to dive into the 30 m grid.` },
+  { until: "move", html: `<span class="w-emoji">${ICON.hand}</span><b>Oh, hi! I can see your hand.</b> Move it around: the ring follows the point between your thumb and index finger.` },
+  { until: "drag", html: `<span class="w-emoji">${ICON.target}</span><b>Now pinch</b> your thumb and index finger together, and drag to spin the planet.` },
+  { until: "open", html: `<span class="w-emoji">${ICON.spark}</span><b>Pinch any glowing place</b> to open it, or pinch <b>Chicago</b> to dive into the 30 m grid.` },
 ];
 let coachStep = -1, coachMove = 0, coachDrag = 0, coachDone = false;
 function renderCoach() {
