@@ -436,6 +436,20 @@
   .p-qlabel { font-size: .8rem; color: var(--muted); margin: 0 0 6px; }
   .p-q { font-size: 1.15rem; font-style: italic; line-height: 1.45; margin: 0 0 20px; }
   .p-body { margin: 0 0 20px; color: #C9D0DB; font-size: .97rem; }
+  .p-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }
+  .p-map { grid-column: span 2; }
+  .p-map.half { grid-column: span 1; }
+  .p-map-t em { display: block; font-style: normal; font-size: .72rem; opacity: .75; margin-top: 1px; }
+  .p-map { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #05070c; cursor: zoom-in; overflow: hidden; color: inherit; font: inherit; text-align: left; transition: border-color .2s; }
+  .p-map:hover { border-color: hsl(var(--ph, var(--h)) 60% 55% / .6); }
+  .p-map-img { display: block; aspect-ratio: 16 / 9; background: #05070c center / cover no-repeat; }
+  .p-map-t { display: block; padding: 7px 11px; font-size: .78rem; color: var(--muted); letter-spacing: .04em; }
+  .p-map, .mv-stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .mapview { position: fixed; inset: 0; z-index: 36; display: none; flex-direction: column; background: rgba(3, 5, 10, .96); backdrop-filter: blur(6px); opacity: 0; transition: opacity .3s; }
+  .mapview.on { display: flex; }
+  .mapview.show { opacity: 1; }
+  .mv-stage { position: relative; flex: 1; min-height: 0; margin: 10px 18px 22px; background: center / contain no-repeat; }
+  .mv-stage::after { content: ""; position: absolute; inset: 0; }
   .p-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
   .p-tags span { font-size: .8rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
   .p-book { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; color: hsl(var(--ph, var(--h)) 85% 70%); font-weight: 500; margin-right: 14px; border-bottom: 1px solid currentColor; }
@@ -648,6 +662,13 @@
   <div class="sub" id="altSub">Chicago, 41.88° N, 87.63° W</div>
 </div>
 
+<div class="mapview" id="mapView" role="dialog" aria-modal="true" aria-labelledby="mvTitle">
+  <div class="bk-top">
+    <p class="bk-title" id="mvTitle"></p>
+    <button type="button" class="bk-btn bk-close" id="mvClose" aria-label="Close map">✕</button>
+  </div>
+  <div class="mv-stage" id="mvStage" role="img"></div>
+</div>
 <aside class="panel" id="panel" tabindex="-1" aria-labelledby="pTitle" aria-hidden="true"></aside>
 
 <div id="reticle"><div class="ring"></div><span class="arrows">↑<br>↓</span></div>
@@ -752,6 +773,23 @@ const PROJECTS = {
     question: "Can the water that floods a neighborhood become the thing that holds it together?",
     body: "In Barrio 21-24, beside the polluted Riachuelo River, we built a socio-environmental baseline from the RENABAP registry, municipal risk atlases, and flood and pollution mapping, then spent two weeks in the field with the Inter-American Development Bank, the city housing agency, and community groups. The result: a nine-part nature-based toolkit, 72% permeable surfaces, and more than 4 million liters of stormwater managed a year. Faculty-nominated work and Studio Distinction; presented to Buenos Aires officials.",
     role: "Harvard GSD, team with Alanna Wittet", when: "2022", tags: ["Nature-based solutions", "Fieldwork", "IDB"], links: [] },
+  "wethouse": { facet: "design", title: "wethouse", stat: "89%",
+    statLabel: "of Dutch reed imports in 2020–2024 came from China, after Europe drained its own marsh",
+    question: "If architecture can be grown from wetlands, where are the wetlands that grow it?",
+    body: "wethouse is a partial greenhouse built from wetland plants such as reed and alder, shown at Dutch Design Week 2026 in Eindhoven. Through paludiculture, farming on wet and rewetted land, wetland biomass becomes woven reed screens, plant-fiber panels, thatch, and clay-fiber composites. My two maps set the pavilion in its wider geography. Imported Marsh follows the global reed trade, one strand per 1,000 tonnes a year, and marks every wetland lost since 1700; the pavilion is one stitch sewn back. Displaced Marsh shows how Europe drained its own marsh first, then imported reed from Eastern Europe and, since 2005, mostly from China. Three companion maps run the same story in the United States, which lost 41% of its 1700 wetland area by 2020, half of it by 1950, mostly to cropland.",
+    role: "Maps: Imported Marsh, Displaced Marsh, and the U.S. wetland series. With 3h57m and Jessica Wang. Photography by Yvonne Gu", when: "2026, Dutch Design Week",
+    tags: ["Paludiculture", "Wetlands", "Material flows", "Mapping", "DDW 2026"],
+    maps: [
+      { src: "work/wethouse-imported-marsh.webp", title: "Imported Marsh" },
+      { src: "work/wethouse-displaced-marsh.webp", title: "Displaced Marsh" },
+      { src: "work/wethouse-us-wetland-loss.webp", title: "U.S. Wetland Loss" },
+      { src: "work/wethouse-us-wetland-loss-1850-2020.webp", title: "U.S. Wetland Loss, 1850–2020" },
+      { src: "work/wethouse-us-wetlands.webp", title: "U.S. Wetlands" },
+      { src: "https://freight.cargo.site/w/1800/q/85/i/W3188524900900095778544580614263/DSCF3492.JPG", title: "The pavilion at Dutch Design Week", credit: "Yvonne Gu", ar: "3 / 2" },
+      { src: "https://freight.cargo.site/w/1800/q/85/i/W3188524900660288105586356443255/DSCF3262.JPG", title: "Inside, after dark", credit: "Yvonne Gu", ar: "2 / 3", half: true },
+      { src: "https://freight.cargo.site/w/1800/q/85/i/B3188524900826308802249742407799/DSCF3476.JPG", title: "Reed screen roof", credit: "Yvonne Gu", ar: "2 / 3", half: true },
+    ],
+    links: [{ label: "Project page", url: "https://3h57m.com/project14_wethouse" }, { label: "Dutch Design Week", url: "https://ddw.nl/en/programme/wethouse-growing-architecture-from-wetlands" }] },
   "ecocity": { facet: "carbon", title: "Eco-city Paradox", stat: "Embedded", statLabel: "in regional plans, yet unsupported by them",
     question: "Why do eco-cities get so much ambition and so little support?",
     body: "With S. Xiao of Harvard, I study eco-development under urban entrepreneurialism in Hainan, focusing on Jiangdong New Area, which sits between ecological ambition and free-trade-port imperatives. The argument: the problem is not green intent but regional coordination.",
@@ -818,6 +856,9 @@ const LOCATIONS = [
   { id: "stockholm", name: "Stockholm", lat: 59.33, lon: 18.07, facet: "ai", kind: "KTH Royal Institute of Technology",
     blurb: "Collaboration on AI-powered knowledge integration for carbon-neutral cities, and a co-developed machine learning platform for urban carbon assessment.",
     projects: [] },
+  { id: "eindhoven", name: "Eindhoven", lat: 51.44, lon: 5.48, facet: "design", kind: "wethouse, Dutch Design Week 2026",
+    blurb: "A greenhouse grown from wetlands, built for Dutch Design Week 2026. I made the maps that set it in its wider landscape: where wetland materials come from, and where Europe’s marshes went.",
+    projects: ["wethouse"] },
   { id: "lesvos", name: "Lesvos, Greece", lat: 39.11, lon: 26.55, facet: "finance", kind: "City+ 2026 conference",
     blurb: "Presented “Multi-objective optimization of agricultural land management: balancing economic returns with environmental conservation,” July 2026.",
     projects: ["hedge"] },
@@ -1551,6 +1592,7 @@ function projectHTML(id, asSection) {
     <div class="p-stat"><b>${esc(p.stat)}</b><span>${esc(p.statLabel)}</span></div>
     <p class="p-qlabel">The question</p><p class="p-q">${esc(p.question)}</p>
     <p class="p-body">${esc(p.body)}</p>
+    ${p.maps ? `<div class="p-maps">${p.maps.map((m, i) => `<button type="button" class="p-map${m.half ? " half" : ""}" data-map="${id}:${i}" aria-label="View ${m.credit ? "photo" : "map"}: ${esc(m.title)}"><span class="p-map-img" style="background-image:url('${m.src}')${m.ar ? `;aspect-ratio:${m.ar}` : ""}"></span><span class="p-map-t">${esc(m.title)}${m.credit ? `<em>Photo: ${esc(m.credit)}</em>` : ""}</span></button>`).join("")}</div>` : ""}
     <div class="p-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
     <div class="p-links">${BOOK_PAGES[id] ? `<button type="button" class="p-book" data-book="${BOOK_PAGES[id]}">See it in the portfolio →</button>` : ""}${p.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div></div>`;
 }
@@ -1750,6 +1792,26 @@ addEventListener("keydown", e => {
     if (sx === null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) bkShow(BOOK.page + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
   }, { passive: true });
+}
+{ // view-only map viewer: images are CSS backgrounds behind a cover, with no save menu or drag
+  const mv = $("mapView"), mvStage = $("mvStage"); let mvReturn = null;
+  const openMap = (pid, i) => {
+    const m = PROJECTS[pid].maps[i]; mvReturn = document.activeElement;
+    $("mvTitle").textContent = PROJECTS[pid].title + ": " + m.title + (m.credit ? "  ·  Photo: " + m.credit : "");
+    mvStage.style.backgroundImage = `url('${m.src}')`; mvStage.setAttribute("aria-label", m.title);
+    mv.classList.add("on"); requestAnimationFrame(() => mv.classList.add("show")); $("mvClose").focus({ preventScroll: true });
+  };
+  const closeMap = () => {
+    if (!mv.classList.contains("on")) return false;
+    mv.classList.remove("show"); setTimeout(() => mv.classList.remove("on"), 300);
+    if (mvReturn && mvReturn.focus) mvReturn.focus({ preventScroll: true }); return true;
+  };
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-map]"); if (b) { const [pid, i] = b.dataset.map.split(":"); openMap(pid, +i); } });
+  $("mvClose").addEventListener("click", closeMap);
+  mvStage.addEventListener("click", closeMap);
+  addEventListener("keydown", e => { if (e.key === "Escape" && closeMap()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".p-map, .mapview")) e.preventDefault(); });
+  document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest(".p-map, .mapview")) e.preventDefault(); });
 }
 function openPlace(id) {
   if (P.hand) coachEvent("open"); else dismissWelcome();
