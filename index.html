@@ -436,6 +436,10 @@
   .p-qlabel { font-size: .8rem; color: var(--muted); margin: 0 0 6px; }
   .p-q { font-size: 1.15rem; font-style: italic; line-height: 1.45; margin: 0 0 20px; }
   .p-body { margin: 0 0 20px; color: #C9D0DB; font-size: .97rem; }
+  .p-credit { margin: -8px 0 18px; font-size: .8rem; color: var(--muted); }
+  .p-credit a { color: hsl(var(--ph, var(--h)) 85% 70%); }
+  .mv-credit { font-size: .8rem; color: var(--muted); margin-right: 6px; }
+  .mv-credit a { color: var(--ink); }
   .p-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }
   .p-map { grid-column: span 2; }
   .p-map.half { grid-column: span 1; }
@@ -665,6 +669,7 @@
 <div class="mapview" id="mapView" role="dialog" aria-modal="true" aria-labelledby="mvTitle">
   <div class="bk-top">
     <p class="bk-title" id="mvTitle"></p>
+    <span class="mv-credit" id="mvCredit"></span>
     <button type="button" class="bk-btn bk-close" id="mvClose" aria-label="Close map">✕</button>
   </div>
   <div class="mv-stage" id="mvStage" role="img"></div>
@@ -777,7 +782,7 @@ const PROJECTS = {
     statLabel: "of Dutch reed imports in 2020–2024 came from China, after Europe drained its own marsh",
     question: "If architecture can be grown from wetlands, where are the wetlands that grow it?",
     body: "wethouse is a partial greenhouse built from wetland plants such as reed and alder, shown at Dutch Design Week 2026 in Eindhoven. Through paludiculture, farming on wet and rewetted land, wetland biomass becomes woven reed screens, plant-fiber panels, thatch, and clay-fiber composites. My two maps set the pavilion in its wider geography. Imported Marsh follows the global reed trade, one strand per 1,000 tonnes a year, and marks every wetland lost since 1700; the pavilion is one stitch sewn back. Displaced Marsh shows how Europe drained its own marsh first, then imported reed from Eastern Europe and, since 2005, mostly from China. Three companion maps run the same story in the United States, which lost 41% of its 1700 wetland area by 2020, half of it by 1950, mostly to cropland.",
-    role: "Maps: Imported Marsh, Displaced Marsh, and the U.S. wetland series. With 3h57m and Jessica Wang. Photography by Yvonne Gu", when: "2026, Dutch Design Week",
+    role: "Maps: Imported Marsh, Displaced Marsh, and the U.S. wetland series. With Yvonne Gu (3h57m) and Jessica Wang. Photography by Yvonne Gu", when: "2026, Dutch Design Week",
     tags: ["Paludiculture", "Wetlands", "Material flows", "Mapping", "DDW 2026"],
     maps: [
       { src: "work/wethouse-imported-marsh.webp", title: "Imported Marsh" },
@@ -785,11 +790,11 @@ const PROJECTS = {
       { src: "work/wethouse-us-wetland-loss.webp", title: "U.S. Wetland Loss" },
       { src: "work/wethouse-us-wetland-loss-1850-2020.webp", title: "U.S. Wetland Loss, 1850–2020" },
       { src: "work/wethouse-us-wetlands.webp", title: "U.S. Wetlands" },
-      { src: "https://freight.cargo.site/w/1800/q/85/i/W3188524900900095778544580614263/DSCF3492.JPG", title: "The pavilion at Dutch Design Week", credit: "Yvonne Gu", ar: "3 / 2" },
-      { src: "https://freight.cargo.site/w/1800/q/85/i/W3188524900660288105586356443255/DSCF3262.JPG", title: "Inside, after dark", credit: "Yvonne Gu", ar: "2 / 3", half: true },
-      { src: "https://freight.cargo.site/w/1800/q/85/i/B3188524900826308802249742407799/DSCF3476.JPG", title: "Reed screen roof", credit: "Yvonne Gu", ar: "2 / 3", half: true },
+      { src: "https://freight.cargo.site/w/1800/q/85/i/W3188524900900095778544580614263/DSCF3492.JPG", title: "The pavilion at Dutch Design Week", credit: "Yvonne Gu", creditUrl: "https://3h57m.com", ar: "3 / 2" },
+      { src: "https://freight.cargo.site/w/1800/q/85/i/W3188524900660288105586356443255/DSCF3262.JPG", title: "Inside, after dark", credit: "Yvonne Gu", creditUrl: "https://3h57m.com", ar: "2 / 3", half: true },
+      { src: "https://freight.cargo.site/w/1800/q/85/i/B3188524900826308802249742407799/DSCF3476.JPG", title: "Reed screen roof", credit: "Yvonne Gu", creditUrl: "https://3h57m.com", ar: "2 / 3", half: true },
     ],
-    links: [{ label: "Project page", url: "https://3h57m.com/project14_wethouse" }, { label: "Dutch Design Week", url: "https://ddw.nl/en/programme/wethouse-growing-architecture-from-wetlands" }] },
+    links: [{ label: "wethouse at 3h57m", url: "https://3h57m.com/project14_wethouse" }, { label: "Yvonne Gu, 3h57m", url: "https://3h57m.com/about" }, { label: "Dutch Design Week", url: "https://ddw.nl/en/programme/wethouse-growing-architecture-from-wetlands" }] },
   "ecocity": { facet: "carbon", title: "Eco-city Paradox", stat: "Embedded", statLabel: "in regional plans, yet unsupported by them",
     question: "Why do eco-cities get so much ambition and so little support?",
     body: "With S. Xiao of Harvard, I study eco-development under urban entrepreneurialism in Hainan, focusing on Jiangdong New Area, which sits between ecological ambition and free-trade-port imperatives. The argument: the problem is not green intent but regional coordination.",
@@ -1592,7 +1597,7 @@ function projectHTML(id, asSection) {
     <div class="p-stat"><b>${esc(p.stat)}</b><span>${esc(p.statLabel)}</span></div>
     <p class="p-qlabel">The question</p><p class="p-q">${esc(p.question)}</p>
     <p class="p-body">${esc(p.body)}</p>
-    ${p.maps ? `<div class="p-maps">${p.maps.map((m, i) => `<button type="button" class="p-map${m.half ? " half" : ""}" data-map="${id}:${i}" aria-label="View ${m.credit ? "photo" : "map"}: ${esc(m.title)}"><span class="p-map-img" style="background-image:url('${m.src}')${m.ar ? `;aspect-ratio:${m.ar}` : ""}"></span><span class="p-map-t">${esc(m.title)}${m.credit ? `<em>Photo: ${esc(m.credit)}</em>` : ""}</span></button>`).join("")}</div>` : ""}
+    ${p.maps ? `<div class="p-maps">${p.maps.map((m, i) => `<button type="button" class="p-map${m.half ? " half" : ""}" data-map="${id}:${i}" aria-label="View ${m.credit ? "photo" : "map"}: ${esc(m.title)}"><span class="p-map-img" style="background-image:url('${m.src}')${m.ar ? `;aspect-ratio:${m.ar}` : ""}"></span><span class="p-map-t">${esc(m.title)}${m.credit ? `<em>Photo: ${esc(m.credit)}</em>` : ""}</span></button>`).join("")}</div>${(c => c ? `<p class="p-credit">Photos: <a href="${c.creditUrl}" target="_blank" rel="noopener">${esc(c.credit)}, 3h57m</a></p>` : "")(p.maps.find(m => m.creditUrl))}` : ""}
     <div class="p-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
     <div class="p-links">${BOOK_PAGES[id] ? `<button type="button" class="p-book" data-book="${BOOK_PAGES[id]}">See it in the portfolio →</button>` : ""}${p.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div></div>`;
 }
@@ -1797,7 +1802,8 @@ addEventListener("keydown", e => {
   const mv = $("mapView"), mvStage = $("mvStage"); let mvReturn = null;
   const openMap = (pid, i) => {
     const m = PROJECTS[pid].maps[i]; mvReturn = document.activeElement;
-    $("mvTitle").textContent = PROJECTS[pid].title + ": " + m.title + (m.credit ? "  ·  Photo: " + m.credit : "");
+    $("mvTitle").textContent = PROJECTS[pid].title + ": " + m.title;
+    $("mvCredit").innerHTML = m.credit ? `Photo: <a href="${m.creditUrl}" target="_blank" rel="noopener">${esc(m.credit)}</a>` : "";
     mvStage.style.backgroundImage = `url('${m.src}')`; mvStage.setAttribute("aria-label", m.title);
     mv.classList.add("on"); requestAnimationFrame(() => mv.classList.add("show")); $("mvClose").focus({ preventScroll: true });
   };
