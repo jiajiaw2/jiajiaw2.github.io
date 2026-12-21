@@ -113,6 +113,8 @@
   .cv li { margin: 0 0 10px; font-size: .9rem; color: #C9D0DB; line-height: 1.5; }
   .cv li b { color: var(--ink); font-weight: 500; }
   .cv li span { color: var(--muted); }
+  .cv .cv-sub { list-style: disc; margin: 6px 0 0; padding-left: 18px; }
+  .cv .cv-sub li { margin: 0 0 5px; color: var(--muted); font-size: .86rem; }
   .cv a { color: hsl(var(--h) 80% 70%); }
   .p-meta a { color: inherit; }
   .cv-actions { margin: 14px 0 4px; display: flex; flex-wrap: wrap; gap: 6px 0; }
@@ -733,10 +735,10 @@ const PROJECTS = {
     role: "Associate Director, LEAM Lab", when: "2023 onward",
     tags: ["GHG inventory", "Abatement modeling", "Python", "R", "Policy"],
     links: [{ label: "Transportation paper", url: "https://doi.org/10.3390/land14040807" }] },
-  "urban-green": { facet: "carbon", size: 1.05, title: "Is Urban Green Green?", stat: "2029",
+  "urban-green": { facet: "carbon", size: 1.05, title: "Is Urban Green Green?", stat: "2039",
     statLabel: "projected tipping point for Illinois urban vegetation carbon sinks",
     question: "We plant city trees to absorb carbon. What if urban vegetation is about to stop doing that?",
-    body: "Using net primary production across the state, I track the temporal carbon flux of urban vegetation and flag a 2029 tipping point for urban carbon sinks in Illinois. This builds on a statewide assessment of urban carbon sequestration (Journal of Digital Landscape Architecture, 2024, co-author). A companion study with the National University of Singapore compares Cook County and Singapore to ask how urban form, function, and equity shape the urban carbon cycle.",
+    body: "Using net primary production across the state, I track the temporal carbon flux of urban vegetation and find a likely shift from sink to source around 2039 for urban vegetation in Illinois. This builds on a statewide assessment of urban carbon sequestration (Journal of Digital Landscape Architecture, 2024, co-author). A companion study with the National University of Singapore compares Cook County and Singapore to ask how urban form, function, and equity shape the urban carbon cycle.",
     role: "First author, Nature-Based Solutions (2026); AAG 2026, City+ 2025 at Oxford", when: "2024–2026",
     tags: ["Remote sensing", "NPP", "Carbon flux", "Equity"],
     links: [{ label: "Read the paper", url: "https://doi.org/10.1016/j.nbsj.2026.100399" }, { label: "Carbon research page", url: `${SITE}/work/1-carbon-dynamics-sequestration-analysis` }] },
@@ -1612,21 +1614,37 @@ panel.addEventListener("click", e => {
   if (e.target.closest("[data-dive]")) startDive();
 });
 const doi = (d) => ` <a href="https://doi.org/${d}" target="_blank" rel="noopener">DOI</a>`;
+const sub = (a) => `<ul class="cv-sub">${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
 const CV = [
   ["Research interests", [
     "Geospatial AI and remote sensing for land carbon and biodiversity monitoring; land use change, counterfactual estimation, and robust decisions under uncertainty; environmental and community impacts of AI infrastructure and data centers; uncertainty in model-based carbon accounting for land-based climate mitigation; climate policy, carbon markets, and the governance of nature-based solutions; climate risk, local economic impacts, and environmental equity."]],
   ["Education", [
-    "<b>PhD, Landscape Architecture (Technology Track)</b>, University of Illinois Urbana-Champaign, 2023–2027 (expected May 2027). <span>Minor in Urban Planning. Advisor Prof. Brian Deal. Dissertation: Dynamic Pathways for Climate-Adaptive Landscape Planning. Candidacy examination passed February 4, 2026.</span>",
-    "<b>Master in Landscape Architecture II</b>, Harvard Graduate School of Design, 2020–2023. <span>Leave of absence in 2021 for professional practice in urban planning and landscape design.</span>",
-    "<b>Bachelor of Landscape Architecture, Highest Honors</b>, University of Illinois Urbana-Champaign, 2016–2020. <span>Study abroad: University of Sheffield (merit-based selection, 2019) and a rural landscape studio in Cremolino, Italy, and France (2019).</span>"]],
+    "<b>Ph.D. in Landscape Architecture (Technology Track)</b>, University of Illinois Urbana-Champaign, 2023–2027. <span>Minor: Urban Planning. Dissertation: Dynamic Pathways for Climate-Adaptive Landscape Planning. Expected May 2027. Advisor: Prof. Brian Deal. Candidacy examination passed February 4, 2026.</span>",
+    "<b>Master in Landscape Architecture II (MLA II)</b>, Harvard University Graduate School of Design, 2020–2023. <span>Leave of absence in 2021 for professional practice in urban planning and landscape design.</span>",
+    "<b>Bachelor of Landscape Architecture, Highest Honors</b>, University of Illinois Urbana-Champaign, 2016–2020. <span>Summer study abroad in Cremolino, Italy (2019): rural landscape design studio in Italy and France.</span>",
+    "<b>Study Abroad Programme</b> (merit-based selection), Department of Landscape Architecture, University of Sheffield, United Kingdom, 2019."]],
   ["Research appointments", [
-    "<b>Associate Director and Graduate Research Assistant</b>, LEAM Laboratory, UIUC, 2023–present. <span>Leads state-level greenhouse gas accounting and multi-sector abatement modeling that informed Illinois climate bills; helps lead the technical team for the Illinois NWL+ climate planning framework; co-leads an AI harness, a geospatial AI system for natural and working lands, for national-level application at 30 m resolution; built a 30 m land allocation model and scenario explorer for the seven-county CMAP region under CMIP6 climate and growth scenarios; extends the lab’s geospatial AI system to Sweden with KTH; compares urban carbon in Cook County and Singapore with NUS; collaborates with National Taiwan University; mentors junior lab members.</span>",
-    "<b>Graduate Research Assistant</b>, Smart Energy Design Assistance Center (SEDAC), UIUC, 2023–2024. <span>Water and energy efficiency strategies with the EPA and under the Illinois Climate and Equitable Jobs Act; Python data workflows; research proposals for state agencies.</span>",
-    "<b>Research Assistant</b> to Prof. Anita Berrizbeitia, Harvard GSD, 2023. <span>Digitized the 1896 Forest Map of the Blue Hills Reservation and redrew the 1892 Metropolitan Park System plan for Boston.</span>",
-    "<b>Research Assistant and Project Designer</b> to Prof. Silvia Benedito, Harvard GSD, 2022–2023. <span>Database for the Algarvensis UNESCO Global Geopark application, Portugal; research for Canary in the Mine II, Guinea-Bissau.</span>"]],
+    "<b>Associate Director and Graduate Research Assistant</b>, Land-use Evolution and Impact Assessment Model (LEAM) Laboratory, University of Illinois Urbana-Champaign (PI: Prof. Brian Deal), 2023–present." + sub([
+      "Lead state-level greenhouse gas accounting and multi-sector abatement modeling for transportation, industry, energy, and urban systems using Python, R, and GIS; findings informed Illinois climate bills and policy decisions",
+      "Help lead the technical team for the Illinois Natural and Working Lands Plus (NWL+) climate planning framework, whose models inform state climate policy",
+      "Co-lead the development of an AI harness, a geospatial AI system for natural and working lands, for national-level application at 30 m × 30 m resolution; it rebuilds years of process-based simulation for new regions and checks each output against reference data",
+      "Build multi-source panel datasets and climate risk indicators for legislative briefings and an interactive geospatial decision-support portal for state agencies",
+      "Developed a 30 m land allocation model and interactive scenario explorer for the seven-county CMAP region to test land-based net zero under CMIP6 climate and urban growth scenarios",
+      "Extend the lab’s geospatial AI system to Sweden with KTH Royal Institute of Technology; comparative urban carbon study of Cook County and Singapore with the National University of Singapore; collaborate with National Taiwan University",
+      "Advise and mentor junior members of the lab"]),
+    "<b>Graduate Research Assistant</b>, Smart Energy Design Assistance Center (SEDAC), University of Illinois Urbana-Champaign (PI: Prof. Brian Deal), 2023–2024." + sub([
+      "Developed water and energy efficiency strategies for projects with the EPA and under the Illinois Climate and Equitable Jobs Act (CEJA)",
+      "Built Python-based data workflows for energy efficiency analysis",
+      "Co-prepared research proposals for state agencies and partner organizations"]),
+    "<b>Research Assistant</b>, Harvard University Graduate School of Design (PI: Prof. Anita Berrizbeitia), 2023." + sub([
+      "Digitized the 1896 Forest Map of the Blue Hills Reservation (Olmsted, Olmsted & Eliot) and quantified land cover across its seven vegetation classes",
+      "Redrew the 1892 Metropolitan Park System plan for Boston (Baxter and Eliot) to support research on Charles Eliot’s regional landscape planning"]),
+    "<b>Research Assistant and Project Designer</b>, Harvard University Graduate School of Design (PI: Prof. Silvia Benedito), 2022–2023." + sub([
+      "Built the geological, hydrological, and cultural database for the Algarvensis UNESCO Global Geopark application (Loulé, Silves, and Albufeira, Portugal) and surveyed historic water infrastructure with the Municipality of Silves",
+      "Prepared research and design documentation for three communities (Bironki, Indamikunda, and Nemanaco) in the project Canary in the Mine II: Wildfires and Rural Communities in Guinea-Bissau"])]],
   ["Peer-reviewed articles", [
     "<b>Wang, J.</b>, Deal, B., Zhu, S., & Tao, Z. (2027). Multi-objective Bayesian optimization reveals density patterns and spatially uneven sustainability solutions in Chicago. <i>Journal of Urban Management</i>, 16(3), 100616." + doi("10.1016/j.jum.2026.100616"),
-    "<b>Wang, J.</b>, Deal, B., Zhu, S., & Tao, Z. (2026). Temporal carbon flux of urban vegetation – sequestrator or emitter? A case study of Illinois, USA. <i>Nature-Based Solutions</i>, 100399." + doi("10.1016/j.nbsj.2026.100399"),
+    "<b>Wang, J.</b>, Deal, B., Zhu, S., & Tao, Z. (2026). Temporal carbon flux of urban vegetation – sequestrator or emitter? A case study of Illinois, USA. <i>Nature-Based Solutions</i>, Article 100399." + doi("10.1016/j.nbsj.2026.100399"),
     "<b>Wang, J.</b>, Deal, B., Zhu, S., & Gu, Y. (2026). Biodiversity, conservation and design thinking: an AI-driven, geodesign framework for determining habitat quality. <i>npj Biodiversity</i>." + doi("10.1038/s44185-026-00165-2"),
     "<b>Wang, J.</b>, Deal, B., Zhu, S., Chen, S., & Tao, Z. (2026). Conservation enrollment as farm risk management: robust decisions under market uncertainty on Illinois working landscapes. <i>Landscape Architecture and Sustainability</i>, 3(4), 100058." + doi("10.1016/j.las.2026.100058"),
     "Tao, Z., <b>Wang, J.</b>, Gu, Y., Deal, B., Guo, Z., & Song, Y. (2026). Green infrastructure and post-disaster economic recovery: empirical evidence from Hurricane Laura. <i>Land</i>, 15(2), 224." + doi("10.3390/land15020224"),
@@ -1643,72 +1661,121 @@ const CV = [
     "<b>Wang, J.</b>, Deal, B., Leung, H., Zhu, S., & Gu, Y. Layers and levels: vertical interactions in governing net-zero natural and working lands in the Chicago region. <span>Invited manuscript for the special issue “Hierarchies and Multi-level Interactions in Spatial Economic Systems,” <i>Spatial Economic Analysis</i>.</span>",
     "<b>Wang, J.</b>, Gu, Y., Zhu, S., Chen, X., Li, Y., Lin, Y., Deal, B., & Sullivan, W. C. When access to knowledge is cheap: embodiment and human judgement in AI-era spatial design."]],
   ["Book chapters, report, and patent", [
-    "<b>Wang, J.</b>, Zhu, S., Gu, Y., & Deal, B. Layers, not rings: geospatial modelling for peri-urban transitions in a polycrisis era. Reflections and evidence from two decades of LEAM modelling across city, regional, and state scales. In E. Gomes, M. Buxton, & D. Mercer (Eds.), <i>Peri-Urban Transitions: Exploring Land Use Change and Global Challenges through Geospatial Modelling</i>. Routledge. In press.",
-    "<b>Wang, J.</b> (2025). Greens on wheels: food, movable resources, urban responses. In S. Sears (Ed.), <i>Shelter in Place, San Juan Workshop: Domestic Prototypes for Living at the Extreme</i> (pp. 81–86).",
-    "Deal, B. M., Sullivan, P., <b>Wang, J.</b>, et al. (2025). <i>A Natural and Working Lands Climate Planning Framework for the State of Illinois (IL NWL+)</i>. LEAM Laboratory, UIUC.",
+    "<b>Wang, J.</b>, Zhu, S., Gu, Y., & Deal, B. Layers, not rings: geospatial modelling for peri-urban transitions in a polycrisis era. Reflections and evidence from two decades of LEAM modelling across city, regional, and state scales. In E. Gomes, M. Buxton, & D. Mercer (Eds.), <i>Peri-Urban Transitions: Exploring Land Use Change and Global Challenges through Geospatial Modelling</i>. Routledge/Taylor & Francis. In press.",
+    "<b>Wang, J.</b> (2025). Greens on wheels: food, movable resources, urban responses. In S. Sears (Ed.), <i>Shelter in Place, San Juan Workshop: Domestic Prototypes for Living at the Extreme</i> (pp. 81–86). Blurb. ISBN 9798349854484.",
+    "Deal, B. M., Sullivan, P., <b>Wang, J.</b>, Afeke, S., Ask, S. I., Hakim, M. I., Hapsari, H. M., Heavisides, T., Lai, S., Lemon, K. D., Tao, Z., & Wolfenberger, J. (2025). <i>A Natural and Working Lands Climate Planning Framework for the State of Illinois (IL NWL+)</i>. LEAM Laboratory, University of Illinois Urbana-Champaign.",
     "<b>Patent</b>: Urban land use planning method based on a LightGBM surrogate model. <span>First inventor; invention patent application under final review, 2026.</span>"]],
-  ["Research projects", [
-    "<b>Heat Waves, Mobility, and Community Health</b> (collaborator, with Dr. Zhihan Tao). <span>A national, cross-scale study of how the record heat of 2026 affected community health, how heat waves change the way people move, and how nature-based solutions can ease the impact.</span>",
-    "<b>Data Centers, Land, Energy, and Environment</b> (lead). <span>How AI data center growth disturbs the carbon cycle through land conversion and power demand, how it affects biodiversity, water, and local residents, who bears the costs, and how siting and energy policy can steer it more fairly.</span>",
-    "<b>Hidden Dependence: Fertilizer Supply Shocks and Global Food Security Risk</b> (lead). <span>A global index of each country’s direct and indirect dependence on Gulf fertilizer and feedstocks, tracing how the 2026 supply disruption spread through prices and which countries and households bear the cost.</span>",
-    "<b>AI Harness: Geospatial AI for Natural and Working Lands</b> (co-lead). <span>An AI system that carries an environmental study through each analytical step and checks outputs against evidence, developed for national-level application at 30 m resolution, with open tools as a public good.</span>",
-    "<b>Illinois Natural and Working Lands Plus (NWL+)</b> (core researcher). <span>Statewide climate planning framework funded by the U.S. Climate Alliance and the Illinois Department of Natural Resources.</span>",
-    "<b>Multi-Objective Sustainable Land Management</b> (lead). <span>Conservation programs and carbon markets as farm risk management in Illinois; combined payments held in 90.1% of simulated 15-year price futures.</span>",
-    "<b>Carbon Dynamics and Sequestration Analysis</b> (core researcher). <span>Statewide urban carbon sequestration from NPP; six scenarios to 2060 point to a likely sink-to-source shift around 2039.</span>",
-    "<b>Also</b>: biodiversity conservation modeling; multi-objective urban optimization in Chicago; transportation emissions and green infrastructure; industrial process and waste sector carbon accounting; eco-city governance in Hainan with S. Xiao (Harvard); collaborations with KTH and National Taiwan University."]],
   ["Invited talks", [
-    "<b>Wang, J.</b> Unlocking carbon secrets in farmland: how land use management can advance carbon neutrality in agricultural systems. Invited speaker, World Food Forum 2025, Global Youth Innovation and Sustainable Agriculture Side Event, FAO, Sanya, China. October 2025.",
+    "<b>Wang, J.</b> Unlocking carbon secrets in farmland: how land use management can advance carbon neutrality in agricultural systems. Invited speaker, World Food Forum 2025, Global Youth Innovation and Sustainable Agriculture Side Event, Food and Agriculture Organization of the United Nations (FAO), Sanya, China. October 15, 2025.",
     "Heavisides, T., Deal, B., Lai, S., <b>Wang, J.</b>, Ask, S., Pang, B., & Wolfenberger, J. Illinois Natural and Working Lands Plus climate plan: geospatial analysis and modeling. Invited presentation, U.S. Climate Alliance, Washington, DC. March 2025."]],
   ["Conference presentations", [
-    "<b>Wang, J.</b>, Zhu, S., & Deal, B. Toward strategic land change: a constraint-aware allocation model for land-based net zero. AAG Annual Meeting, New York, NY. February 2027.",
+    "<b>Wang, J.</b>, Zhu, S., & Deal, B. Toward strategic land change: a constraint-aware allocation model for land-based net zero. American Association of Geographers (AAG) Annual Meeting, New York, NY. February 2027.",
     "<b>Wang, J.</b>, Zhu, S., & Deal, B. Multi-objective optimization of agricultural land management: balancing economic returns with environmental conservation. City+2026 International Conference on Interdisciplinary Urban Studies, Mytilene, Lesvos, Greece. July 2026.",
-    "<b>Wang, J.</b>, & Xiao, S. Between ecological ambition and free trade port imperatives: rescaling eco-urbanism in Jiangdong New Area through intra-regional coordination. Regional Studies Association Annual Conference, Gothenburg, Sweden. June 2026.",
+    "<b>Wang, J.</b>, & Xiao, S. Between ecological ambition and free trade port imperatives: rescaling eco-urbanism in Jiangdong New Area through intra-regional coordination. Regional Studies Association (RSA) Annual Conference, Gothenburg, Sweden. June 2026.",
     "<b>Wang, J.</b>, & Tao, Z. Multi-objective Bayesian optimization for sustainable urban land use planning with enhanced socioeconomic features: the case of Chicago. 54th Annual Meeting of the Urban Affairs Association, Chicago, IL. April 2026.",
-    "<b>Wang, J.</b>, Tao, Z., & Deal, B. The 2029 carbon tipping point: integrated strategies needed to maintain urban vegetation carbon sinks in Illinois. AAG Annual Meeting, San Francisco, CA. March 2026.",
-    "<b>Wang, J.</b>, & Deal, B. Multi-stage parallel processing and machine learning pipeline for regional biodiversity assessment and protection. CELA Annual Conference, Cincinnati, OH. March 2026.",
+    "<b>Wang, J.</b>, Tao, Z., & Deal, B. The 2029 carbon tipping point: integrated strategies needed to maintain urban vegetation carbon sinks in Illinois. American Association of Geographers (AAG) Annual Meeting, San Francisco, CA. March 2026.",
+    "<b>Wang, J.</b>, & Deal, B. Multi-stage parallel processing and machine learning pipeline for regional biodiversity assessment and protection. Council of Educators in Landscape Architecture (CELA) Annual Conference, Cincinnati, OH. March 2026.",
     "<b>Wang, J.</b>, & Wu, Y. Form, function, and equity in the urban carbon cycle: a comparative study of local climate zones, net primary production, and socioeconomic impacts in Cook County, IL, and Singapore. City+2025 Conference, University of Oxford, United Kingdom. September 2025.",
     "Zeng, Y., <b>Wang, J.</b>, & Deal, B. Understanding the carbon sequestration potential in urban landscapes: the case study of Illinois counties. CELA Annual Conference, Portland, OR. March 2025."]],
-  ["Teaching", [
-    "<b>Teaching assistant</b>, UIUC: LA 437 Regional Design Studio (FA 2025); UP/LA 480 Sustainable Design Principles (SP 2024, SP 2025); LA 387 Findings of Energy in Landscape (SP 2024). Harvard GSD: STU 1401 Canary in the Mine (FA 2022).",
-    "<b>Guest lecturer</b>, UIUC: “Every Landscape Is a Carbon Ledger,” LA 437 (FA 2026); “Vector Data Collection and Processing,” LA 387 (SP 2024).",
-    "<b>Invited final reviewer</b>, UIUC: LA 533 Planning & Design Studio I (FA 2026); LA 281 and LA 234 (SP 2026); LA 437 (FA 2023, FA 2024)."]],
+  ["Teaching assistant", [
+    "<b>LA 437 Regional Design Studio</b>, University of Illinois Urbana-Champaign (senior core studio; Instructor: Prof. Yexuan (Yvonne) Gu), FA 2025. <span>Taught ArcGIS mapping, visual representation, and graphic templates for a regional design studio in Chicago’s Garfield Park community; held desk critiques and supported student teams through pin-ups and the final review.</span>",
+    "<b>UP/LA 480 Sustainable Design Principles</b>, University of Illinois Urbana-Champaign (Instructor: Prof. Brian Deal; Spring 2024 and Spring 2025), 2024–2025. <span>Designed and curated course materials for an asynchronous online course on urban sustainability, sustainable design, and the LEED rating system; managed course delivery, held virtual office hours, answered student questions, and graded student work.</span>",
+    "<b>LA 387 Findings of Energy in Landscape</b>, University of Illinois Urbana-Champaign, SP 2024. <span>Supported instruction on energy efficiency and renewable energy strategies and advised students on applying them to design projects.</span>",
+    "<b>STU 1401 Canary in the Mine: A Design Foray into the Rural Habitats of Guinea-Bissau</b>, Harvard GSD (option studio, Prof. Silvia Benedito), FA 2022. <span>Prepared continental-, regional-, and neighborhood-scale datasets and visualizations; supported students with data and technical workflows.</span>"]],
+  ["Guest lectures, University of Illinois Urbana-Champaign", [
+    "“Every Landscape Is a Carbon Ledger,” guest lecture on carbon cycling, with a carbon accounting assignment, LA 437 Regional Design Studio, FA 2026",
+    "“Vector Data Collection and Processing,” guest lecture, LA 387, SP 2024"]],
+  ["Invited final reviewer, University of Illinois Urbana-Champaign", [
+    "LA 533 Planning & Design Studio I (Master Level), FA 2026",
+    "LA 281 Design Communication 2; LA 234 Site Design Studio, SP 2026",
+    "LA 437 Regional Design Studio, FA 2024",
+    "LA 437 Regional Design Studio, FA 2023"]],
   ["Design research studios and fieldwork", [
-    "<b>Solar Oasis</b>, Noor Solar Complex, Ouarzazate, Morocco. Harvard GSD, 2023. <span>Two weeks of fieldwork with MASEN and regional officials; a three-phase framework pairing agrivoltaics with the revival of traditional khettara irrigation.</span>",
-    "<b>Blue-Green Barrio</b>, Barrio 21-24, Buenos Aires, with the Inter-American Development Bank. Harvard GSD, 2022. <span>A nine-component nature-based infrastructure toolkit and 23-year phased plan for about 20,000 residents; Studio Distinction, presented to Buenos Aires officials.</span>",
-    "<b>Kora Habitat</b>, Oio, Guinea-Bissau. Harvard GSD, 2022. <span>GIS mapping of out-migration and flood and wildfire exposure across nine regions; a productive landscape strategy with a heritage and education center.</span>"]],
-  ["Grants and prizes", [
-    "Pauline Tilton Kennedy Prize, Department of Landscape Architecture, UIUC, 2026 <span>($5,200)</span>",
-    "Graduate College Conference Travel Award, UIUC, 2025 <span>($2,500)</span>",
-    "Global Intersections Student Research and Project Grant, Center for Global Studies, UIUC, 2024 <span>($4,500)</span>",
-    "Paul M. Heffernan International Travel Award, Harvard GSD, 2022 <span>($1,000)</span>",
-    "Gary Kesler Prize, UIUC, 2019 <span>($500; sole undergraduate recipient)</span>; Wadsworth Business Internship Scholarship, UIUC, 2019 <span>($700)</span>"]],
-  ["Honors", [
-    "Delegate, World Bank Group Youth Summit, Washington, DC, 2025; Spotlight Student, College of Fine and Applied Arts, UIUC, 2025",
+    "<b>Solar Oasis: Energy, Water and Livelihoods at the Noor Solar Complex</b>, Ouarzazate, Morocco. Harvard GSD, 2023." + sub([
+      "Conducted two weeks of field research with regional officials, residents, and the Moroccan Agency for Sustainable Energy (MASEN); mapped watershed, groundwater, and electrical grid systems",
+      "Developed a three-phase framework (land and energy, ecological restoration, and social development) that pairs agrivoltaics with the revival of traditional khettara irrigation"]),
+    "<b>Blue-Green Barrio: Informal Settlement Upgrading</b>, Barrio 21-24, Buenos Aires, Argentina. Harvard GSD, with the Inter-American Development Bank (IDB), 2022." + sub([
+      "Built a socio-environmental baseline from the RENABAP registry, municipal risk atlases, and flood and pollution mapping; conducted two weeks of fieldwork with the IDB, the municipal housing agency, and community groups",
+      "Designed a nine-component nature-based infrastructure toolkit and a 23-year phased plan for approximately 20,000 residents; received a Distinction and presented the work to Buenos Aires officials"]),
+    "<b>Kora Habitat: Rural Livelihoods in a Climate-Vulnerable Region</b>, Oio, Guinea-Bissau. Harvard GSD, 2022." + sub([
+      "Mapped out-migration and flood and wildfire exposure across nine regions in GIS, combining FAO climate projections with household survey data from local partners (KAFO, INEP, and IBAP)",
+      "Proposed a productive landscape strategy linking the reserved forest, calabash cultivation, and a heritage and education center"])]],
+  ["Grants, prizes, and travel awards", [
+    "Pauline Tilton Kennedy Prize, Department of Landscape Architecture, University of Illinois Urbana-Champaign, 2026 <span>($5,200)</span>",
+    "Graduate College Conference Travel Award, University of Illinois Urbana-Champaign, 2025 <span>($2,500)</span>",
+    "Global Intersections: Student Research and Project Grant, Center for Global Studies, University of Illinois Urbana-Champaign, 2024 <span>($4,500)</span>",
+    "Paul M. Heffernan International Travel Award, Harvard Graduate School of Design, 2022 <span>($1,000)</span>",
+    "Gary Kesler Prize, Department of Landscape Architecture, University of Illinois Urbana-Champaign, 2019 <span>($500; sole undergraduate recipient)</span>",
+    "Wadsworth Business Internship Scholarship, University of Illinois Urbana-Champaign, 2019 <span>($700)</span>"]],
+  ["Honors and awards", [
+    "Delegate, World Bank Group Youth Summit, Washington, DC, 2025",
+    "Spotlight Student, College of Fine and Applied Arts, University of Illinois Urbana-Champaign, 2025",
     "Studio Distinction, Blue-Green Barrio (with the Inter-American Development Bank), Harvard GSD, 2022",
-    "ASLA Student Merit Award (top 1%), ILASLA Merit Award, and Sasaki Day Award, 2020",
-    "Bachelor of Landscape Architecture with Highest Honors, 2020; Dean’s List every semester, UIUC, 2016–2020"]],
-  ["Professional experience", [
-    "<b>MiraclePlus</b>, Venture Capital Research Intern, AI Industry, 2026. <span>Tracked 30+ university AI labs through 20+ weekly interviews; built a 1,000+ profile researcher database with LLM automation.</span>",
-    "<b>Guosen Securities Research Institute</b>, Equity Research Assistant, U.S. TMT, 2026. <span>Valuation models of Oracle through the AI compute capital cycle; an AI infrastructure sector outlook.</span>",
-    "<b>World Bank Group, ESMAP</b>, Geo-Analysis Specialist (Intern), Energy Global Knowledge Unit, 2025. <span>Led an upgrade of the energy access model for sustainable energy investment in 140+ countries; cut assessment time by about half.</span>",
-    "<b>China Academy of Urban Planning and Design</b>, Assistant Planner (Intern), Energy Center, 2024. <span>Satellite-based carbon analytics for municipal zero-carbon plans with Tsinghua University.</span>",
-    "<b>Strategic Planning Services</b>, Assistant Designer, 2021; <b>HASSELL</b>, Urban Design and Landscape Architecture Intern, 2021",
-    "<b>Challenge Design</b>, Design Consultant, 2019–2020; <b>Turenscape</b>, Summer Intern, 2018"]],
+    "ASLA Student Merit Award (top 1%), American Society of Landscape Architects, 2020",
+    "ILASLA Merit Award, General Design, Undergraduate Category, Illinois Chapter of the ASLA, 2020",
+    "Sasaki Day Award, Department of Landscape Architecture, University of Illinois Urbana-Champaign, 2020",
+    "Bachelor of Landscape Architecture with Highest Honors, University of Illinois Urbana-Champaign, 2020",
+    "Dean’s List (all semesters), University of Illinois Urbana-Champaign, 2016–2020"]],
+  ["Research projects (selected)", [
+    "<b>Heat Waves, Mobility, and Community Health</b> (collaborator, with Dr. Zhihan Tao). <span>A national, cross-scale study of how the record heat of 2026, a strong El Niño year, affected community health, from the nation down to the neighborhood. Related work asks how heat waves change the way people move and how nature-based solutions can ease that impact.</span>",
+    "<b>Data Centers, Land, Energy, and Environment</b> (project lead). <span>How AI data center growth disturbs the carbon cycle, through the conversion of natural and working lands and the emissions from the power it draws, and how it affects biodiversity, water, local residents, and who bears the costs; and how siting and energy policy can steer it more fairly.</span>",
+    "<b>Hidden Dependence: Fertilizer Supply Shocks and Global Food Security Risk</b> (project lead). <span>A global index of each country’s direct and indirect dependence on Gulf fertilizer and feedstocks. It uses the 2026 supply disruption to trace how the shock spread through prices, and which countries and households bear the cost.</span>",
+    "<b>AI Harness: Geospatial AI for Natural and Working Lands</b> (co-lead). <span>An AI system that carries an environmental study through each analytical step and checks outputs against evidence, developed for national-level application at 30 m × 30 m resolution. The aim is a public good, with open tools for climate decisions that are affordable, accurate, and reliable.</span>",
+    "<b>Illinois Natural and Working Lands Plus (NWL+)</b> (core researcher). <span>Technical team member for the statewide climate planning framework developed by the LEAM Laboratory; funded by the U.S. Climate Alliance and the Illinois Department of Natural Resources.</span>",
+    "<b>Biodiversity Conservation Modeling</b> (project lead). <span>AI-driven geodesign framework that combines machine learning and species distribution modeling to prioritize conservation areas.</span>",
+    "<b>Multi-Objective Urban Optimization</b> (project lead). <span>Bayesian optimization of land use configurations that balances environmental, equity, and economic goals in Chicago.</span>",
+    "<b>Multi-Objective Sustainable Land Management</b> (project lead). <span>Integration of agricultural economics, conservation programs, and carbon markets as farm risk management in Illinois; stress-tested against Monte Carlo simulations of 15-year price paths, with combined conservation and carbon-market payments holding in 90.1% of simulated futures.</span>",
+    "<b>Ecological Governance Study</b> (project lead). <span>Eco-development and governance under urban entrepreneurialism in Hainan Province, China, with S. Xiao (Harvard University).</span>",
+    "<b>Carbon Dynamics and Sequestration Analysis</b> (core researcher). <span>Statewide assessment of urban carbon sequestration using net primary production (NPP); analysis of the urban vegetation carbon sink tipping point, with six intervention scenarios projected to 2060 identifying a likely sink-to-source shift around 2039; comparative study of Cook County, IL, and Singapore with the National University of Singapore.</span>",
+    "<b>Transportation Emissions and Green Infrastructure</b> (project lead). <span>Multi-scale greenhouse gas accounting of the Illinois transportation network, from statewide networks to street-level green infrastructure strategies.</span>",
+    "<b>Illinois Industrial Process and Waste Sector Carbon Accounting</b> (project lead). <span>Emission estimates for state climate planning.</span>",
+    "<b>AI-Powered Knowledge Integration for Carbon-Neutral Cities</b> (collaborator). <span>Collaboration with KTH Royal Institute of Technology.</span>",
+    "<b>UAAT and Illinois Collaboration</b> (collaborator). <span>Collaboration with National Taiwan University.</span>"]],
   ["Service", [
-    "Abstract reviewer, CELA 2026 Annual Conference",
-    "PhD student representative, Student Advisory Committee, Department of Landscape Architecture, UIUC (2023–2024, 2025–2026)",
-    "Co-founder and editor, Airing Books Gatherings, Harvard GSD (2021–2023); teaching fellow, Harvard Summit for Young Leaders in China (2020); volunteer instructor, Education Without Barriers (2020)",
-    "Landscape designer, Illinois Solar Decathlon Team (2019–2020); volunteer designer, Red Oak Rain Garden (2019); volunteer, program accreditation review and convocation, UIUC (2020)"]],
-  ["Skills, languages, and memberships", [
+    "<b>Professional</b>: Abstract Reviewer, CELA 2026 Annual Conference, 2025",
+    "<b>Department and university</b>" + sub([
+      "Ph.D. Student Representative, Student Advisory Committee (2023–2024 and 2025–2026), Department of Landscape Architecture, University of Illinois Urbana-Champaign, 2023–2026",
+      "Volunteer, program accreditation review and convocation, Department of Landscape Architecture, University of Illinois Urbana-Champaign, 2020",
+      "Landscape Designer, Illinois Solar Decathlon Team, University of Illinois Urbana-Champaign, 2019–2020",
+      "Volunteer Designer, Red Oak Rain Garden installation, University of Illinois Urbana-Champaign, 2019"]),
+    "<b>Community and outreach</b>" + sub([
+      "Co-founder and Editor, Airing Books Gatherings (Chinese landscape literature), Harvard GSD, 2021–2023",
+      "Volunteer Instructor, Education Without Barriers (under-resourced primary and middle schools), 2020",
+      "Teaching Fellow, Harvard Summit for Young Leaders in China (HSYLC), more than 100 high school students, 2020"])]],
+  ["Professional experience", [
+    "<b>Venture Capital Research Intern, AI Industry</b>, MiraclePlus, 2026." + sub([
+      "Tracked 30+ university AI labs through 20+ weekly interviews on technical approaches and spin-outs",
+      "Built a 1,000+ profile researcher database with LLM automation, eliminating a month of manual work"]),
+    "<b>Equity Research Assistant, U.S. TMT</b>, Guosen Securities Research Institute, 2026." + sub([
+      "Built valuation models of Oracle through the AI compute capital cycle for initiation coverage",
+      "Authored an AI infrastructure sector outlook, estimating a 19.4 percent global market growth rate"]),
+    "<b>Geo-Analysis Specialist (Intern), Energy Global Knowledge Unit</b>, Energy Sector Management Assistance Program (ESMAP), World Bank Group, 2025." + sub([
+      "Led an upgrade of the energy access model for sustainable energy investment in 140+ countries",
+      "Automated GAMS model preprocessing in Python and the cloud, cutting assessment time by about half"]),
+    "<b>Assistant Planner (Intern), Energy Center</b>, China Academy of Urban Planning and Design, 2024." + sub([
+      "Built satellite-based carbon analytics for municipal zero-carbon plans with Tsinghua University"]),
+    "<b>Assistant Designer</b>, Strategic Planning Services (SPS), Inc., 2021." + sub([
+      "Conducted airport and logistics planning research for Chongqing, Foshan, and Haikou, including carbon and climate resilience analysis"]),
+    "<b>Urban Design and Landscape Architecture Intern</b>, HASSELL Studio, 2021." + sub([
+      "Conducted design research and drafted ecological framework chapters for urban design projects coordinated across the Hong Kong, San Francisco, and Shanghai offices"]),
+    "<b>Design Consultant</b>, Challenge Design, 2019–2020",
+    "<b>Summer Intern</b>, Turenscape, 2018"]],
+  ["Certifications and professional memberships", [
+    "American Association of Geographers (AAG), 2025–present",
+    "American Geophysical Union (AGU), 2025–present",
+    "European Geosciences Union (EGU), 2026–present",
+    "International Society for Photogrammetry and Remote Sensing (ISPRS), 2025–present",
+    "LEED® Green Associate, U.S. Green Building Council, 2021–present",
+    "American Society of Landscape Architects (ASLA), Student Member, 2017–present"]],
+  ["Skills", [
     "<b>Programming</b>: Python (scikit-learn, PyTorch, geospatial libraries), R, GAMS; Git/GitHub; cloud computing; LLM-based automation",
-    "<b>Modeling</b>: machine and deep learning; Monte Carlo and scenario analysis; causal inference (synthetic difference-in-differences); Bayesian and multi-objective optimization; species distribution and LightGBM surrogate models; multi-agent AI systems",
-    "<b>Geospatial</b>: CyberGIS and high-performance parallel geospatial computing; ArcGIS Pro, QGIS, Google Earth Engine; remote sensing; NPP modeling; spatial statistics; geodesign",
-    "<b>Environment</b>: greenhouse gas accounting; life cycle assessment (SimaPro, OpenLCA); carbon and climate risk analysis",
-    "<b>Fieldwork</b>: site investigation, stakeholder interviews, household surveys, capacity-building workshops",
-    "<b>Design and fabrication</b>: AutoCAD, Revit, Rhino, Grasshopper, Adobe Creative Cloud; Enscape, Lumion, V-Ray; dashboards (Python, R, Power BI); laser cutting, 3D printing, CNC milling, physical site models",
-    "<b>Languages</b>: Mandarin Chinese (native), English (fluent), French (intermediate)",
-    "<b>Certification</b>: LEED Green Associate",
-    "<b>Memberships</b>: AAG, AGU, EGU, ISPRS, ASLA"]],
+    "<b>Modeling</b>: Machine learning and deep learning; Monte Carlo simulation and scenario analysis; causal inference (synthetic difference-in-differences); Bayesian and multi-objective optimization; species distribution modeling; LightGBM surrogate modeling; multi-agent AI systems",
+    "<b>Geospatial</b>: CyberGIS; high-performance and parallel geospatial computing; ArcGIS Pro, QGIS, Google Earth Engine; remote sensing; NPP modeling; spatial statistics; geodesign",
+    "<b>Environment</b>: Greenhouse gas accounting; life cycle assessment (SimaPro, OpenLCA); carbon and climate risk analysis",
+    "<b>Fieldwork</b>: Site investigation, stakeholder interviews, household surveys, and capacity-building workshops",
+    "<b>Languages</b>: Mandarin Chinese (native), English (fluent), French (intermediate) in speaking, reading, and writing",
+    "<b>Design</b>: AutoCAD, Revit, Rhino, Grasshopper, Adobe Creative Cloud; rendering (Enscape, Lumion, V-Ray); construction documentation; dashboards (Python, R, Power BI)",
+    "<b>Fabrication</b>: Laser cutting, 3D printing, CNC milling, wood shop, concrete casting; physical site and terrain models"]],
 ];
 function openProfile() {
   openId = "profile";
