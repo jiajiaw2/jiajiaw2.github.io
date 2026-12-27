@@ -152,8 +152,8 @@
     display: inline-flex; align-items: center; gap: 10px;
     padding: 5px 2px; font-size: .9rem; color: var(--muted); transition: color .2s;
   }
-  .facets button i { width: 22px; height: 2px; background: hsl(var(--h) 80% 62%); transition: width .3s; box-shadow: 0 0 10px hsl(var(--h) 80% 62%); }
-  .facets button.all i { background: var(--ink); box-shadow: none; }
+  .facets button i { width: 22px; height: 2px; background: hsl(var(--h) 80% 62%); transition: width .3s; }
+  .facets button.all i { background: var(--ink); }
   .facets button:hover, .facets button[aria-pressed="true"] { color: var(--ink); }
   .facets button[aria-pressed="true"] i { width: 44px; }
 
@@ -194,7 +194,7 @@
     transition: background .2s, border-color .2s, transform .25s;
     transform-origin: 0 50%;
   }
-  .lbl .chip i { width: 6px; height: 6px; border-radius: 50%; background: hsl(var(--h) 85% 65%); box-shadow: 0 0 8px hsl(var(--h) 85% 65%); flex: none; }
+  .lbl .chip i { width: 6px; height: 6px; border-radius: 50%; background: hsl(var(--h) 85% 65%); flex: none; }
   .lbl .t { font-size: .76rem; font-weight: 600; white-space: nowrap; }
   .lbl .k { display: none; font-size: .72rem; color: var(--muted); white-space: nowrap; }
   .lbl.hot .chip, .lbl:focus-visible .chip { background: hsl(var(--h) 60% 20% / .85); border-color: hsl(var(--h) 80% 65%); transform: scale(1.1); }
@@ -924,10 +924,10 @@ const facetColor = (f, l = 0.62) => new THREE.Color().setHSL(FACETS[f].hue / 360
 const gScene = new THREE.Scene();
 // globe palettes; ink is the default, ?globe=<name> previews another
 const GLOBE_THEMES = {
-  blue:   { ocean: [0.012, 0.03, 0.065],  rim: [0.18, 0.45, 0.95], atmo: [0.25, 0.6, 1.0],  dot: 0x9DB6E6, alt: 0x5FE0C2, grat: 0x2a4a80, star: 0x8fa6d6, night: [0.36, 0.44, 0.78] },
-  ink:    { ocean: [0.013, 0.015, 0.02],  rim: [0.26, 0.29, 0.34], atmo: [0.42, 0.47, 0.56], dot: 0xCBD0D8, alt: 0x7FDCC0, grat: 0x3a3f48, star: 0x9aa0aa, night: [0.5, 0.53, 0.6] },
-  forest: { ocean: [0.006, 0.034, 0.03],  rim: [0.1, 0.56, 0.42],  atmo: [0.18, 0.8, 0.56], dot: 0xA6DCC4, alt: 0xF2D38A, grat: 0x1f5a48, star: 0x8fb8a8, night: [0.3, 0.5, 0.46] },
-  ember:  { ocean: [0.036, 0.016, 0.012], rim: [0.85, 0.42, 0.2],  atmo: [1.0, 0.52, 0.24], dot: 0xEED3B4, alt: 0x7FE0B0, grat: 0x5a3220, star: 0xc8a890, night: [0.55, 0.42, 0.36] },
+  blue:   { line: [0.42, 0.52, 0.72], dot: 0x9DB6E6, alt: 0x5FE0C2, night: [0.36, 0.44, 0.78] },
+  ink:    { line: [0.52, 0.55, 0.6], dot: 0xCBD0D8, alt: 0x7FDCC0, night: [0.5, 0.53, 0.6] },
+  forest: { line: [0.4, 0.62, 0.54], dot: 0xA6DCC4, alt: 0xF2D38A, night: [0.3, 0.5, 0.46] },
+  ember:  { line: [0.7, 0.52, 0.42], dot: 0xEED3B4, alt: 0x7FE0B0, night: [0.55, 0.42, 0.36] },
 };
 const GT = GLOBE_THEMES[new URLSearchParams(location.search).get("globe")] || GLOBE_THEMES.ink;
 const v3s = a => `vec3(${a.map(x => x.toFixed(3)).join(",")})`;
@@ -966,54 +966,40 @@ function subsolar(date = new Date()) {
   if (el) el.textContent = `${g} I’m Jiajia.`;
 }
 const sunL = new THREE.Vector3();   // sun direction in the planet's own frame
-const sunW = new THREE.Vector3();   // ...and in world space, for the halo
 const uNight = { value: 1 };        // 1 = full day/night shading, 0 = off (close-ups and the dive)
 function updateSun() { const s = subsolar(); sunL.copy(ll2v(s.lat, s.lon)).normalize(); }
 updateSun(); setInterval(updateSun, 60000);
 
-// ocean sphere with a rim glow
+// the planet's body: flat, in the page colour, only there to hide the far side
 const ocean = new THREE.Mesh(new THREE.SphereGeometry(0.992, 96, 64), new THREE.ShaderMaterial({
-  uniforms: { uFade: { value: 1 }, uSun: { value: sunL }, uNight },
-  vertexShader: `varying vec3 vN; varying vec3 vV; varying float vDay; uniform vec3 uSun;
-    void main(){ vN = normalize(normalMatrix*normal); vDay = dot(normalize(normal), uSun);
-      vec4 mv = modelViewMatrix*vec4(position,1.); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
-  fragmentShader: `varying vec3 vN; varying vec3 vV; varying float vDay; uniform float uFade, uNight;
-    void main(){ float f = pow(1.0 - max(dot(vN, vV), 0.0), 3.0);
-      float day = mix(1.0, smoothstep(-0.15, 0.35, vDay), uNight);
-      vec3 base = ${v3s(GT.ocean)} * (0.55 + 0.9 * day) + ${v3s(GT.ocean)} * 1.7 * day * uNight;
-      vec3 rim = ${v3s(GT.rim)} * (0.45 + 0.55 * day);
-      gl_FragColor = vec4(base + rim * f * 0.9, uFade); }`,
+  uniforms: { uFade: { value: 1 } },
+  vertexShader: `void main(){ gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform float uFade; void main(){ gl_FragColor = vec4(vec3(4.0, 7.0, 14.0) / 255.0, uFade); }`,
   transparent: true,
 }));
 globe.add(ocean);
 
-// atmosphere halo
-const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.0, 64, 48), new THREE.ShaderMaterial({
-  uniforms: { uFade: { value: 1 }, uSun: { value: sunW }, uNight },
-  vertexShader: `varying vec3 vN; varying vec3 vV; varying float vDay; uniform vec3 uSun;
-    void main(){ vN = normalize(normalMatrix*normal); vDay = dot(normalize(mat3(modelMatrix)*normal), uSun);
-      vec4 mv = modelViewMatrix*vec4(position,1.); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
-  fragmentShader: `varying vec3 vN; varying vec3 vV; varying float vDay; uniform float uFade, uNight;
-    void main(){ float d = dot(vN, vV); float i = pow(clamp(0.62 + d, 0.0, 1.0), 4.0);
-      float day = mix(1.0, 0.35 + 0.9 * smoothstep(-0.3, 0.5, vDay), uNight);
-      gl_FragColor = vec4(${v3s(GT.atmo)} * i * 1.4 * day, i * uFade * min(day, 1.0)); }`,
-  side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-}));
-atmo.scale.setScalar(1.17);
-gScene.add(atmo);
-
-// graticule
-const grat = new THREE.Group();
-const gratMat = new THREE.LineBasicMaterial({ color: GT.grat, transparent: true, opacity: 0.18, depthWrite: false });
-for (let lat = -60; lat <= 60; lat += 30) {
-  const pts = []; for (let lon = -180; lon <= 180; lon += 4) pts.push(ll2v(lat, lon, 1.002));
-  grat.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gratMat));
+// one thin circle: the exact silhouette of the sphere from the camera, at a constant width on screen
+const RIM_R = 1.006;
+const globeRim = (() => {
+  const N = 256, pos = [], idx = [];
+  for (let k = 0; k <= N; k++) { const a = k / N * Math.PI * 2; pos.push(Math.cos(a), Math.sin(a), -0.5, Math.cos(a), Math.sin(a), 0.5); }
+  for (let k = 0; k < N; k++) { const i = k * 2; idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: { uR: { value: 1 }, uW: { value: 0.004 }, uFade: { value: 1 } },
+    vertexShader: `uniform float uR, uW; varying float vS; void main(){ vS = position.z * 2.0; gl_Position = projectionMatrix*modelViewMatrix*vec4(position.xy * (uR + position.z * uW), 0.0, 1.0); }`,
+    fragmentShader: `uniform float uFade; varying float vS; void main(){ float e = 1.0 - abs(vS); gl_FragColor = vec4(${v3s(GT.line)}, uFade * 0.75 * e); }`,
+    side: THREE.DoubleSide, transparent: true, depthWrite: false, depthTest: false,
+  }));
+  m.frustumCulled = false; gScene.add(m); return m;
+})();
+function placeRim() {
+  const D = gCam.position.length(), c = RIM_R * RIM_R / D, rad = Math.sqrt(Math.max(RIM_R * RIM_R - c * c, 0));
+  globeRim.position.copy(gCam.position).multiplyScalar(c / D); globeRim.lookAt(gCam.position);
+  globeRim.material.uniforms.uR.value = rad;
+  globeRim.material.uniforms.uW.value = (2 / PR) * 2 * Math.tan(gCam.fov * Math.PI / 360) * (D - c) / H;   // a hairline: one device pixel, soft edges
 }
-for (let lon = -180; lon < 180; lon += 30) {
-  const pts = []; for (let lat = -90; lat <= 90; lat += 4) pts.push(ll2v(lat, lon, 1.002));
-  grat.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gratMat));
-}
-globe.add(grat);
 
 // land as a cloud of dots on a Fibonacci sphere
 const dotPos = [], dotCol = [], dotRand = [];
@@ -1041,7 +1027,7 @@ dotGeo.setAttribute("position", new THREE.Float32BufferAttribute(dotPos, 3));
 dotGeo.setAttribute("color", new THREE.Float32BufferAttribute(dotCol, 3));
 dotGeo.setAttribute("aRand", new THREE.Float32BufferAttribute(dotRand, 1));
 const dotMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uSize: { value: 0.012 }, uSquare: { value: 0 }, uReveal: { value: 0 }, uPR: { value: PR }, uViewH: { value: H },
+  uniforms: { uTime: { value: 0 }, uSize: { value: 0.012 }, uSquare: { value: 1 }, uReveal: { value: 0 }, uPR: { value: PR }, uViewH: { value: H },
     uWrap: { value: 1 }, uLat0: { value: 40.11 * Math.PI / 180 }, uLon0: { value: -88.24 * Math.PI / 180 },
     uSun: { value: sunL }, uNight },
   vertexShader: `
@@ -1067,14 +1053,16 @@ const dotMat = new THREE.ShaderMaterial({
       vec3 n = normalize(mat3(modelMatrix) * d);
       float facing = dot(n, normalize(cameraPosition - wp.xyz));
       float rev = smoothstep(aRand - 0.15, aRand, uReveal);
-      vA = smoothstep(-0.05, 0.3, facing) * rev * (0.72 + 0.28 * sin(uTime * 1.6 + aRand * 40.0));
+      vA = smoothstep(-0.05, 0.3, facing) * rev;
       // terminator: a soft ~10° twilight band; the night side keeps a dim, cool trace of the land
       float day = smoothstep(-0.1, 0.12, dot(p, uSun));
       vec3 night = mix(color, ${v3s(GT.night)}, 0.45) * 0.5;
       vColor = mix(color, mix(night, color * 1.08, day), uNight);
       vec4 mv = viewMatrix * wp;
       vA *= 1.0 + (1.0 - wr) * 0.3;
-      gl_PointSize = min(2048.0, uSize * uViewH * uPR / -mv.z);
+      // squares shrink toward the edge so the grid stays open there instead of closing into a solid band
+      float thin = mix(1.0, 0.86 * mix(0.38, 1.0, smoothstep(0.0, 0.75, facing)), uNight);
+      gl_PointSize = min(2048.0, max(uSize * uViewH * uPR / -mv.z * thin, 1.0));
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: `
@@ -1085,22 +1073,11 @@ const dotMat = new THREE.ShaderMaterial({
       float sqA = step(max(abs(c.x), abs(c.y)), 0.44);
       float a = mix(roundA, sqA, uSquare) * vA;
       if (a < 0.02) discard;
-      gl_FragColor = vec4(vColor * (1.0 + 0.4 * uSquare), a);
+      gl_FragColor = vec4(vColor, a);
     }`,
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  transparent: true, depthWrite: false, blending: THREE.NormalBlending,
 });
 globe.add(new THREE.Points(dotGeo, dotMat));
-
-// stars
-{
-  const sp = [];
-  for (let k = 0; k < 2200; k++) {
-    const v = new THREE.Vector3().randomDirection ? new THREE.Vector3().randomDirection() : new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize();
-    v.multiplyScalar(30 + Math.random() * 30); sp.push(v.x, v.y, v.z);
-  }
-  const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
-  gScene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: GT.star, size: 0.06, transparent: true, opacity: 0.7, depthWrite: false })));
-}
 
 // locations: spikes, glows, arcs from home, and travelling pulses
 const hub = LOCATIONS.find(l => l.hub);
@@ -1111,11 +1088,11 @@ LOCATIONS.forEach((L, k) => {
   const base = ll2v(L.lat, L.lon, 1.0);
   const tall = L.dive ? 0.16 : 0.07;
   const spikeGeo = new THREE.BufferGeometry().setFromPoints([base.clone().multiplyScalar(1.003), base.clone().multiplyScalar(1 + tall)]);
-  const spike = new THREE.Line(spikeGeo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  glow.position.copy(base.clone().multiplyScalar(1.005)); glow.scale.setScalar(L.dive ? 0.14 : 0.07);
+  const spike = new THREE.Line(spikeGeo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.9, depthWrite: false }));
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ color: col, transparent: true, depthWrite: false }));
+  glow.position.copy(base.clone().multiplyScalar(1.005)); glow.scale.setScalar(L.dive ? 0.034 : 0.022);
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.02, 0.026, 40),
-    new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+    new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }));
   ring.position.copy(base.clone().multiplyScalar(1.004)); ring.lookAt(base.clone().multiplyScalar(2));
   globe.add(spike, glow, ring);
 
@@ -1132,10 +1109,10 @@ LOCATIONS.forEach((L, k) => {
     }
     const geo = new THREE.BufferGeometry().setFromPoints(pts);
     geo.setDrawRange(0, 0);
-    arc = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
+    arc = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.45, depthWrite: false }));
     arcGroup.add(arc);
-    pulse = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    pulse.scale.setScalar(0.045);
+    pulse = new THREE.Sprite(new THREE.SpriteMaterial({ color: col, transparent: true, depthWrite: false }));
+    pulse.scale.setScalar(0.011);
     arcGroup.add(pulse);
     arcLen = pts.length; arc.userData.pts = pts;
   }
@@ -1546,7 +1523,6 @@ function updateDive(dt) {
     const alt = Math.exp(Math.log(startAlt) + (Math.log(ALT_END) - Math.log(startAlt)) * e);
     G.dist = G.tdist = Math.max(1.0015, 1 + alt / R_EARTH);
     altVal.textContent = fmtAlt(diveT > 0.985 ? ALT_END : alt);
-    dotMat.uniforms.uSquare.value = clamp((diveT - 0.55) / 0.35, 0, 1);
     const px = clamp((diveT - 0.7) / 0.18, 0, 1);
     setPixels(px, 2.6 - 1.6 * px);
     flash.style.opacity = clamp((diveT - 0.88) / 0.12, 0, 1) * 0.9;
@@ -1556,7 +1532,6 @@ function updateDive(dt) {
     const alt = Math.exp(Math.log(ALT_END) + (Math.log((homeDist() - 1) * R_EARTH) - Math.log(ALT_END)) * a);
     G.dist = G.tdist = Math.max(1.0015, 1 + alt / R_EARTH);
     altVal.textContent = fmtAlt(alt);
-    dotMat.uniforms.uSquare.value = 1 - clamp(diveT / 0.4, 0, 1);
     flash.style.opacity = 1 - clamp(diveT / 0.25, 0, 1);
     const px = 1 - clamp(diveT / 0.3, 0, 1);
     setPixels(px, 1 + (1 - px) * 1.6);
@@ -1644,7 +1619,7 @@ const CV = [
       "Prepared research and design documentation for three communities (Bironki, Indamikunda, and Nemanaco) in the project Canary in the Mine II: Wildfires and Rural Communities in Guinea-Bissau"])]],
   ["Peer-reviewed articles", [
     "<b>Wang, J.</b>, Deal, B., Zhu, S., & Tao, Z. (2027). Multi-objective Bayesian optimization reveals density patterns and spatially uneven sustainability solutions in Chicago. <i>Journal of Urban Management</i>, 16(3), 100616." + doi("10.1016/j.jum.2026.100616"),
-    "Tao, Z., Fernandez, M., & <b>Wang, J.</b> (2026). Who is hot and who is gaining heat? Social vulnerability and the redistribution of urban surface heat in Chicago, 2010–2024. <i>Climate Risk Management</i>. Accepted; in press.",
+    "Tao, Z., Fernandez, M., & <b>Wang, J.</b> (2027). Who is hot and who is gaining heat? Social vulnerability and the redistribution of urban surface heat in Chicago, 2010–2024. <i>Climate Risk Management</i>, 55, 100936." + doi("10.1016/j.crm.2026.100936"),
     "<b>Wang, J.</b>, Deal, B., Zhu, S., & Tao, Z. (2026). Temporal carbon flux of urban vegetation – sequestrator or emitter? A case study of Illinois, USA. <i>Nature-Based Solutions</i>, Article 100399." + doi("10.1016/j.nbsj.2026.100399"),
     "<b>Wang, J.</b>, Deal, B., Zhu, S., & Gu, Y. (2026). Biodiversity, conservation and design thinking: an AI-driven, geodesign framework for determining habitat quality. <i>npj Biodiversity</i>." + doi("10.1038/s44185-026-00165-2"),
     "<b>Wang, J.</b>, Deal, B., Zhu, S., Chen, S., & Tao, Z. (2026). Conservation enrollment as farm risk management: robust decisions under market uncertainty on Illinois working landscapes. <i>Landscape Architecture and Sustainability</i>, 3(4), 100058." + doi("10.1016/j.las.2026.100058"),
@@ -1737,7 +1712,8 @@ const CV = [
     "<b>Harvard University</b>. <span>Eco-development and governance in Hainan Province, China, with S. Xiao.</span>"]],
   ["Service", [
     "<b>Professional</b>" + sub([
-      "Manuscript Reviewer, <i>GeoJournal</i>, 2026",
+      "Manuscript Reviewer, <i>Applied Spatial Analysis and Policy</i>, Springer Nature, 2026",
+      "Manuscript Reviewer, <i>GeoJournal</i>, Springer Nature, 2026",
       "Abstract Reviewer, CELA 2026 Annual Conference, 2025"]),
     "<b>Department and university</b>" + sub([
       "Ph.D. Student Representative, Student Advisory Committee (2023–2024 and 2025–2026), Department of Landscape Architecture, University of Illinois Urbana-Champaign, 2023–2026",
@@ -1980,16 +1956,13 @@ function frameGlobe(t, dt) {
   dotMat.uniforms.uReveal.value = (reduceMotion || landFull) ? 2 : clamp((t - 0.2) / 2.2, 0, 1.2);
   const fadeNear = clamp((G.dist - 1.002) / 0.05, 0, 1);
   ocean.material.uniforms.uFade.value = 0.35 + 0.65 * fadeNear;
-  atmo.material.uniforms.uFade.value = fadeNear;
-  grat.visible = G.dist > 1.08;
+  placeRim(); globeRim.material.uniforms.uFade.value = fadeNear;
   dotMat.uniforms.uWrap.value = I.wrap;
-  sunW.copy(sunL).applyQuaternion(globe.quaternion);
   const nightT = (mode === "globe" || mode === "rise") ? clamp((G.dist - 1.6) / 1.4, 0, 1) * clamp((I.wrap - 0.9) / 0.1, 0, 1) : 0;
   uNight.value += (nightT - uNight.value) * (1 - Math.pow(0.15, dt || 0));  // ease in, so night falls rather than snaps
   if (I.wrap < 0.999) {
     const sph = clamp((I.wrap - 0.8) / 0.2, 0, 1);
-    ocean.material.uniforms.uFade.value *= sph; atmo.material.uniforms.uFade.value *= sph;
-    grat.visible = grat.visible && sph > 0.95;
+    ocean.material.uniforms.uFade.value *= sph; globeRim.material.uniforms.uFade.value *= sph;
   }
 
   const showLabels = mode === "globe";
@@ -1998,16 +1971,14 @@ function frameGlobe(t, dt) {
     const on = !activeFacet || pl.L.facet === activeFacet || pl.L.dive;
     const appear = clamp((t - pl.delay) / 0.8, 0, 1);
     const hot = hotPlace === pl.L.id || openId === "place:" + pl.L.id;
-    const pulse = (((t * 0.6 + pl.phase) % 1) + 1) % 1;
-    pl.ring.scale.setScalar(1 + pulse * (pl.L.dive ? 4 : 2.5));
-    pl.ring.material.opacity = (1 - pulse) * 0.8 * appear * (on ? 1 : 0.15) * mf;
-    pl.glow.material.opacity = appear * (on ? (hot ? 1 : 0.8) : 0.15) * mf;
-    pl.glow.scale.setScalar((pl.L.dive ? 0.14 : 0.07) * (hot ? 1.8 : 1) * (1 + Math.sin(t * 2 + pl.phase * 6) * 0.12));
+    pl.ring.material.opacity = (hot ? 0.9 : 0) * appear * mf;
+    pl.glow.material.opacity = appear * (on ? 1 : 0.2) * mf;
+    pl.glow.scale.setScalar((pl.L.dive ? 0.034 : 0.022) * (hot ? 1.3 : 1));
     pl.spike.material.opacity = appear * (on ? 0.9 : 0.15) * mf;
     if (pl.arc) {
       const grow = clamp((t - pl.delay) / 1.2, 0, 1);
       pl.arc.geometry.setDrawRange(0, Math.floor(ease(grow) * pl.arcLen));
-      pl.arc.material.opacity = (on ? (hot ? 0.9 : 0.4) : 0.06) * mf;
+      pl.arc.material.opacity = (on ? (hot ? 0.7 : 0.18) : 0.04) * mf;
       const u = (((t * 0.22 + pl.phase) % 1) + 1) % 1;
       const idx = Math.min(pl.arcLen - 1, Math.floor(u * (pl.arcLen - 1)));
       pl.pulse.position.copy(pl.arc.userData.pts[idx]);
