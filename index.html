@@ -587,10 +587,6 @@
 .gate-text i{font-weight:normal}
 .gate .gate-cta{top:calc(50% + 58px);white-space:nowrap;color:#cfffe9;pointer-events:auto;cursor:pointer;padding:12px}
 .gate.show .gate-cta{animation:none;transition-delay:.25s}
-#gatePixel:before,#gatePixel:after{position:absolute;content:"";inset:24px;background:linear-gradient(#abffdb,#abffdb) left top/10px 1px,linear-gradient(#abffdb,#abffdb) left top/1px 10px,linear-gradient(#abffdb,#abffdb) right bottom/10px 1px,linear-gradient(#abffdb,#abffdb) right bottom/1px 10px;background-repeat:no-repeat;transition:transform .45s}
-#gatePixel:after{transform:rotate(90deg)}
-#gatePixel:is(:hover,:focus-visible):before{transform:scale(1.36)}
-#gatePixel:is(:hover,:focus-visible):after{transform:rotate(90deg) scale(1.36)}
 #gatePixel{background:radial-gradient(circle,#79ffb933,transparent 70%)}
 .scaleNote{position:absolute;bottom:7%;width:100%;text-align:center;color:#bed4ce;font:italic clamp(17px,2vw,26px) Georgia,serif}
 @media(max-height:470px){.scaleNote{display:none}.gate .gate-text b{font-size:12vh}}
@@ -2601,7 +2597,7 @@ function drawIntro(t, alt) {
   const c0 = Math.max(2, base * 30 / alt);
   const hov = I.phase === "gate" && I.hover ? 1 : 0;
   const blink = I.phase === "gate" ? 0.72 + 0.28 * Math.sin(performance.now() / 1000 * 2.6) + hov * 0.3 : t < IN_PIX ? 0.6 + 0.4 * Math.sin(t * 9) : 1;
-  ictx.globalAlpha = (0.3 + hov * 0.25) * clamp(1 - (alt - 30) / 300, 0, 1);
+  ictx.globalAlpha = (I.phase === "gate" ? 0 : 0.3) * clamp(1 - (alt - 30) / 300, 0, 1);
   ictx.strokeStyle = "#34D27E"; ictx.lineWidth = 1; ictx.beginPath();
   ictx.moveTo(0, cy + .5); ictx.lineTo(cx - c0, cy + .5); ictx.moveTo(cx + c0, cy + .5); ictx.lineTo(w, cy + .5);
   if (I.phase !== "gate") { ictx.moveTo(cx + .5, 0); ictx.lineTo(cx + .5, cy - c0); ictx.moveTo(cx + .5, cy + c0); ictx.lineTo(cx + .5, h); }
@@ -2610,13 +2606,13 @@ function drawIntro(t, alt) {
   ictx.fillStyle = "#34D27E"; ictx.shadowColor = "rgba(52, 210, 126, .95)"; ictx.shadowBlur = (c0 > 4 ? 28 : 14) + hov * 16;
   ictx.fillRect(cx - c0 / 2, cy - c0 / 2, c0, c0); ictx.shadowBlur = 0;
   const br = c0 / 2 + 7 + 4 * (1 - grow) + hov * 5, bl = Math.max(5, c0 * 0.3);
-  ictx.globalAlpha = clamp(1 - (alt - 30) / 150, 0, 1); ictx.strokeStyle = "#BFF5D8"; ictx.lineWidth = 1.2; ictx.beginPath();
+  ictx.globalAlpha = clamp(1 - (alt - 30) / 150, 0, 1); ictx.strokeStyle = "#BFF5D8"; ictx.lineWidth = 1; ictx.beginPath();
   for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
     ictx.moveTo(cx + sx * br, cy + sy * (br - bl)); ictx.lineTo(cx + sx * br, cy + sy * br); ictx.lineTo(cx + sx * (br - bl), cy + sy * br);
   }
   ictx.stroke();
   ictx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace"; ictx.fillStyle = "#BFF5D8";
-  ictx.fillText("30 × 30 m", cx + br + 8, cy - br + 10);
+  if (I.phase !== "gate") ictx.fillText("30 × 30 m", cx + br + 8, cy - br + 10);
   if (I.phase !== "gate" && t < IN_PIX + 0.2) {
     const sy = (t / (IN_PIX + 0.2)) * h;
     const sg = ictx.createLinearGradient(0, sy - 60, 0, sy);
